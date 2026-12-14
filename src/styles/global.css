@@ -1,0 +1,240 @@
+/*
+ * Sistema visual do rumo.
+ * - Paleta: cobalto (azulejo), amarelo (elétrico de Lisboa), coral, menta e lilás,
+ *   sobre creme e azul-noite.
+ * - Componentes leem só os tokens semânticos (--color-*, --space-*, --radius-*...);
+ *   os tons crus (--cobalt-500...) ficam aqui.
+ */
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource-variable/dm-sans/opsz.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+:root {
+  /* Tons crus */
+  --cobalt-50: #e8eeff;
+  --cobalt-200: #bfd0ff;
+  --cobalt-400: #4a72f0;
+  --cobalt-500: #2f5bea;
+  --cobalt-600: #1f44c4;
+  --cobalt-800: #16337f;
+  --sun-100: #fff0c2;
+  --sun-200: #ffe7a8;
+  --sun-400: #ffc83d;
+  --sun-900: #3a2a00;
+  --coral-100: #ffe2d9;
+  --coral-200: #ffd9cc;
+  --coral-400: #ff7a59;
+  --coral-800: #8c2e14;
+  --mint-100: #d6f5eb;
+  --mint-400: #3cc9a0;
+  --mint-800: #0b5c48;
+  --mint-900: #06372b;
+  --lilac-100: #ece8ff;
+  --lilac-400: #9b8cff;
+  --lilac-900: #241a66;
+  --sand-100: #eeeaf6;
+  --sand-800: #4a4766;
+  --ink: #1b1b3a;
+  --ink-soft: #55557a;
+  --cream: #fff8ec;
+  --cream-200: #efe6d4;
+  --white: #ffffff;
+
+  /* Superfícies e texto */
+  --color-canvas: var(--cobalt-500);
+  --color-canvas-pattern: var(--cobalt-400);
+  --color-surface: var(--cream);
+  --color-surface-raised: var(--white);
+  --color-surface-hover: var(--sun-100);
+  --color-surface-selected: var(--sun-200);
+  --color-text: var(--ink);
+  --color-text-muted: var(--ink-soft);
+  --color-text-on-canvas: var(--white);
+  --color-line: var(--cream-200);
+  --color-outline: var(--ink);
+  --color-shadow: var(--ink);
+  --color-focus: var(--cobalt-600);
+
+  /* Papéis */
+  --color-primary: var(--cobalt-500);
+  --color-primary-hover: var(--cobalt-600);
+  --color-on-primary: var(--white);
+  --color-highlight: var(--sun-400);
+  --color-on-highlight: var(--sun-900);
+  --color-ai: var(--lilac-400);
+  --color-on-ai: var(--lilac-900);
+  --color-new: var(--coral-400);
+
+  /* Encaixe da vaga (nota) e etiquetas de tecnologia */
+  --color-fit-great: var(--mint-400);
+  --color-on-fit-great: var(--mint-900);
+  --color-fit-good: var(--cobalt-200);
+  --color-on-fit-good: var(--cobalt-800);
+  --color-fit-low: var(--coral-200);
+  --color-on-fit-low: var(--coral-800);
+  --color-have-bg: var(--mint-100);
+  --color-have-text: var(--mint-800);
+  --color-missing-bg: var(--coral-100);
+  --color-missing-text: var(--coral-800);
+  --color-unknown-bg: var(--sand-100);
+  --color-unknown-text: var(--sand-800);
+
+  /* Tipografia */
+  --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'DM Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 650;
+
+  /* Espaço (múltiplos de 4 px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  /* Forma */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --border-width: 2px;
+  --shadow-pop: 4px 4px 0 var(--color-shadow);
+  --shadow-pop-hover: 6px 6px 0 var(--color-shadow);
+  --shadow-pop-active: 1px 1px 0 var(--color-shadow);
+
+  /* Movimento */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.2, 0.8, 0.3, 1.25);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: #12133a;
+    --color-canvas-pattern: #1d1f52;
+    --color-surface: #1b1c45;
+    --color-surface-raised: #23255a;
+    --color-surface-hover: #2c2f6b;
+    --color-surface-selected: #3a3270;
+    --color-text: #f6f1e7;
+    --color-text-muted: #b9b9dc;
+    --color-text-on-canvas: #f6f1e7;
+    --color-line: #34376f;
+    /* No escuro o contorno clareia para aparecer, e a sombra sólida fica quase preta. */
+    --color-outline: #565ab0;
+    --color-shadow: #05051a;
+    --color-focus: var(--sun-400);
+    --color-primary: var(--cobalt-400);
+    --color-primary-hover: #6a8cf5;
+    --color-have-bg: #123f35;
+    --color-have-text: #8fe8cc;
+    --color-missing-bg: #4a2219;
+    --color-missing-text: #ffb8a3;
+    --color-unknown-bg: #2e2d4c;
+    --color-unknown-text: #cfcbe6;
+
+    color-scheme: dark;
+  }
+}
+
+/* Quem pede menos movimento no sistema não vê animação nenhuma. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-medium);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Texto só para leitores de tela. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
