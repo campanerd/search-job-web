@@ -2,19 +2,32 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it } from 'vitest'
+import { UserContext, type UserContextValue } from '../state/userContext'
 import { AppShell } from './AppShell'
+
+const userValue: UserContextValue = {
+  state: {
+    status: 'ready',
+    user: { id: 2, name: 'Davi', about: null, createdAt: '', updatedAt: '' },
+  },
+  selectUser: () => {},
+  clearUser: () => {},
+}
 
 function renderShell(path = '/') {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route element={<AppShell />}>
-          <Route index element={<p>tela hoje</p>} />
-          <Route path="vagas" element={<p>tela vagas</p>} />
-          <Route path="candidaturas" element={<p>tela candidaturas</p>} />
-        </Route>
-      </Routes>
-    </MemoryRouter>,
+    <UserContext.Provider value={userValue}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route index element={<p>tela hoje</p>} />
+            <Route path="vagas" element={<p>tela vagas</p>} />
+            <Route path="candidaturas" element={<p>tela candidaturas</p>} />
+          </Route>
+          <Route path="quem" element={<p>tela quem</p>} />
+        </Routes>
+      </MemoryRouter>
+    </UserContext.Provider>,
   )
 }
 
@@ -47,5 +60,13 @@ describe('AppShell', () => {
       '#conteudo',
     )
     expect(screen.getByRole('main')).toHaveAttribute('id', 'conteudo')
+  })
+
+  it('mostra quem está usando e leva para trocar de pessoa', async () => {
+    renderShell()
+    const user = screen.getByRole('link', { name: 'Davi: trocar de pessoa' })
+    expect(user).toHaveTextContent('D')
+    await userEvent.click(user)
+    expect(screen.getByText('tela quem')).toBeInTheDocument()
   })
 })
