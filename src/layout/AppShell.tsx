@@ -6,7 +6,9 @@ import {
   IconUser,
 } from '@tabler/icons-react'
 import type { CSSProperties } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
+import { userColor, userInitial } from '../api/users'
+import { useCurrentUser } from '../state/userContext'
 import { Logo } from '../ui/Logo'
 import styles from './AppShell.module.css'
 
@@ -64,6 +66,7 @@ const NAV_ITEMS: NavItem[] = [
  * Em telas estreitas o menu vira uma barra embaixo.
  */
 export function AppShell() {
+  const user = useCurrentUser()
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#conteudo">
@@ -93,6 +96,17 @@ export function AppShell() {
             </li>
           ))}
         </ul>
+        <Link
+          to="/quem"
+          className={styles.user}
+          style={userColor(user.id)}
+          aria-label={`${user.name}: trocar de pessoa`}
+        >
+          {userInitial(user.name)}
+          <span className={styles.tooltip} aria-hidden="true">
+            Trocar de pessoa
+          </span>
+        </Link>
       </nav>
       <main id="conteudo" className={styles.panel} tabIndex={-1}>
         <Outlet />

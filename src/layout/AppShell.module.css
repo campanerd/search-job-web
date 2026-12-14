@@ -119,8 +119,32 @@
   z-index: 5;
 }
 
+.user {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-top: auto;
+  margin-bottom: var(--space-2);
+  border: var(--border-width) solid var(--color-outline);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  text-decoration: none;
+  box-shadow: 2px 2px 0 var(--color-shadow);
+  transition: transform var(--dur-base) var(--ease-pop);
+}
+
+.user:hover {
+  transform: scale(1.08);
+}
+
 .navLink:hover .tooltip,
-.navLink:focus-visible .tooltip {
+.navLink:focus-visible .tooltip,
+.user:hover .tooltip,
+.user:focus-visible .tooltip {
   opacity: 1;
   transform: translate(0, -50%);
 }
@@ -169,6 +193,12 @@
 
   .brand {
     display: none;
+  }
+
+  .user {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
   }
 
   .navList {
