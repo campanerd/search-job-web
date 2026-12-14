@@ -1,0 +1,26 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.have {
+  background: var(--color-have-bg);
+  color: var(--color-have-text);
+}
+
+.missing {
+  background: var(--color-missing-bg);
+  color: var(--color-missing-text);
+}
+
+.unknown {
+  background: var(--color-unknown-bg);
+  color: var(--color-unknown-text);
+}
