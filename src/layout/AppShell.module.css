@@ -1,0 +1,186 @@
+.shell {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: var(--space-3);
+  min-height: 100dvh;
+  padding: var(--space-3);
+  background-color: var(--color-canvas);
+  /* Padrão de azulejo: pontos e diagonais quase da cor do fundo. */
+  background-image:
+    radial-gradient(circle at 12px 12px, var(--color-canvas-pattern) 2.5px, transparent 3px),
+    linear-gradient(
+      45deg,
+      transparent 47%,
+      var(--color-canvas-pattern) 47%,
+      var(--color-canvas-pattern) 53%,
+      transparent 53%
+    );
+  background-size:
+    24px 24px,
+    48px 48px;
+  background-attachment: fixed;
+}
+
+.skipLink {
+  position: absolute;
+  left: var(--space-3);
+  top: -4rem;
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.skipLink:focus {
+  top: var(--space-3);
+}
+
+.nav {
+  position: sticky;
+  top: var(--space-3);
+  /* Acima do painel, para a dica do menu não ficar escondida atrás dele. */
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  height: calc(100dvh - 2 * var(--space-3));
+  padding-top: var(--space-2);
+}
+
+.brand {
+  display: inline-flex;
+  border-radius: 50%;
+  transition: transform var(--dur-base) var(--ease-pop);
+}
+
+.brand:hover {
+  transform: rotate(-12deg) scale(1.06);
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--color-text-on-canvas);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.navLink:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.navLinkActive,
+.navLinkActive:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--color-outline);
+  box-shadow: 3px 3px 0 var(--color-shadow);
+}
+
+.tooltip {
+  position: absolute;
+  left: calc(100% + var(--space-2));
+  top: 50%;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-outline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-4px, -50%);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+  z-index: 5;
+}
+
+.navLink:hover .tooltip,
+.navLink:focus-visible .tooltip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.panel {
+  min-width: 0;
+  min-height: calc(100dvh - 2 * var(--space-3));
+  border: var(--border-width) solid var(--color-outline);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  outline: none;
+  animation: enter var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Celular: o menu vira uma barra fixa embaixo, só com os ícones. */
+@media (max-width: 720px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-2) var(--space-2) 5rem;
+  }
+
+  .nav {
+    position: fixed;
+    inset: auto var(--space-2) var(--space-2) var(--space-2);
+    top: auto;
+    z-index: 4;
+    flex-direction: row;
+    justify-content: center;
+    height: auto;
+    padding: var(--space-2);
+    border: var(--border-width) solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    background: var(--color-canvas);
+  }
+
+  .brand {
+    display: none;
+  }
+
+  .navList {
+    flex-direction: row;
+    gap: var(--space-3);
+  }
+
+  .tooltip {
+    display: none;
+  }
+
+  .panel {
+    min-height: calc(100dvh - 6rem);
+  }
+}
