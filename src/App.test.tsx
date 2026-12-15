@@ -44,7 +44,7 @@ describe('AppRoutes com uma pessoa escolhida', () => {
   })
 
   it.each<[string, string | RegExp]>([
-    ['/', 'Hoje'],
+    ['/', /^(Bom dia|Boa tarde|Boa noite), Davi/],
     ['/vagas', 'Vagas'],
     ['/candidaturas', 'Candidaturas'],
     ['/perfis', 'Perfis'],
