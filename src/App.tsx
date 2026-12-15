@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { ApiError } from './api/http'
 import { AppShell } from './layout/AppShell'
+import { ApplicationsPage } from './pages/ApplicationsPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { JobsPage } from './pages/JobsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -42,15 +43,7 @@ export function AppRoutes() {
             }
           />
           <Route path="vagas" element={<JobsPage />} />
-          <Route
-            path="candidaturas"
-            element={
-              <ComingSoonPage
-                title="Candidaturas"
-                description="Um quadro com as vagas salvas, as candidaturas e as entrevistas."
-              />
-            }
-          />
+          <Route path="candidaturas" element={<ApplicationsPage />} />
           <Route path="perfis" element={<ProfilesPage />} />
           <Route
             path="eu"
