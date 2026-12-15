@@ -5,6 +5,7 @@ import { ApiError } from './api/http'
 import { AppShell } from './layout/AppShell'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { ProfilesPage } from './pages/ProfilesPage'
 import { ShowcasePage } from './pages/ShowcasePage'
 import { WhoPage } from './pages/WhoPage'
 import { UserProvider } from './state/UserProvider'
@@ -57,15 +58,7 @@ export function AppRoutes() {
               />
             }
           />
-          <Route
-            path="perfis"
-            element={
-              <ComingSoonPage
-                title="Perfis"
-                description="O que você procura: nível, área, modalidade e tecnologias."
-              />
-            }
-          />
+          <Route path="perfis" element={<ProfilesPage />} />
           <Route
             path="eu"
             element={
