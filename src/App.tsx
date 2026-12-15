@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { ApiError } from './api/http'
 import { AppShell } from './layout/AppShell'
 import { ComingSoonPage } from './pages/ComingSoonPage'
+import { JobsPage } from './pages/JobsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfilesPage } from './pages/ProfilesPage'
 import { ShowcasePage } from './pages/ShowcasePage'
@@ -40,15 +41,7 @@ export function AppRoutes() {
               />
             }
           />
-          <Route
-            path="vagas"
-            element={
-              <ComingSoonPage
-                title="Vagas"
-                description="As vagas de cada perfil, ordenadas pelo encaixe, com o detalhe ao lado."
-              />
-            }
-          />
+          <Route path="vagas" element={<JobsPage />} />
           <Route
             path="candidaturas"
             element={
