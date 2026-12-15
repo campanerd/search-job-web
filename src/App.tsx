@@ -4,12 +4,12 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { ApiError } from './api/http'
 import { AppShell } from './layout/AppShell'
 import { ApplicationsPage } from './pages/ApplicationsPage'
-import { ComingSoonPage } from './pages/ComingSoonPage'
 import { JobsPage } from './pages/JobsPage'
 import { MePage } from './pages/MePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfilesPage } from './pages/ProfilesPage'
 import { ShowcasePage } from './pages/ShowcasePage'
+import { TodayPage } from './pages/TodayPage'
 import { WhoPage } from './pages/WhoPage'
 import { UserProvider } from './state/UserProvider'
 import { useUserContext } from './state/userContext'
@@ -34,15 +34,7 @@ export function AppRoutes() {
       <Route path="quem" element={<WhoPage />} />
       <Route element={<RequireUser />}>
         <Route element={<AppShell />}>
-          <Route
-            index
-            element={
-              <ComingSoonPage
-                title="Hoje"
-                description="As vagas novas que combinam com você e o que pede a sua atenção."
-              />
-            }
-          />
+          <Route index element={<TodayPage />} />
           <Route path="vagas" element={<JobsPage />} />
           <Route path="candidaturas" element={<ApplicationsPage />} />
           <Route path="perfis" element={<ProfilesPage />} />
