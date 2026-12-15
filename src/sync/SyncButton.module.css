@@ -1,0 +1,36 @@
+.wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 28rem;
+  font-size: var(--text-sm);
+}
+
+.status:empty {
+  display: none;
+}
+
+.error {
+  color: var(--color-missing-text);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.spin {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
