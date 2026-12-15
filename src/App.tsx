@@ -6,6 +6,7 @@ import { AppShell } from './layout/AppShell'
 import { ApplicationsPage } from './pages/ApplicationsPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { JobsPage } from './pages/JobsPage'
+import { MePage } from './pages/MePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfilesPage } from './pages/ProfilesPage'
 import { ShowcasePage } from './pages/ShowcasePage'
@@ -45,15 +46,7 @@ export function AppRoutes() {
           <Route path="vagas" element={<JobsPage />} />
           <Route path="candidaturas" element={<ApplicationsPage />} />
           <Route path="perfis" element={<ProfilesPage />} />
-          <Route
-            path="eu"
-            element={
-              <ComingSoonPage
-                title="Eu"
-                description="As suas habilidades e um pouco sobre você, para a IA ajudar melhor."
-              />
-            }
-          />
+          <Route path="eu" element={<MePage />} />
           <Route path="vitrine" element={<ShowcasePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

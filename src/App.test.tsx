@@ -43,12 +43,12 @@ describe('AppRoutes com uma pessoa escolhida', () => {
     stubApi({ '/api/users/2': () => Response.json(davi) })
   })
 
-  it.each([
+  it.each<[string, string | RegExp]>([
     ['/', 'Hoje'],
     ['/vagas', 'Vagas'],
     ['/candidaturas', 'Candidaturas'],
     ['/perfis', 'Perfis'],
-    ['/eu', 'Eu'],
+    ['/eu', 'Davi'],
     ['/vitrine', 'Vitrine'],
   ])('%s abre a tela %s dentro da moldura', async (path, title) => {
     renderAt(path)
