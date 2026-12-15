@@ -3,7 +3,8 @@ import { useState, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { ApiError } from './api/http'
 import { AppShell } from './layout/AppShell'
-import { ComingSoonPage, NotFoundPage } from './pages/ComingSoonPage'
+import { ComingSoonPage } from './pages/ComingSoonPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { ShowcasePage } from './pages/ShowcasePage'
 import { WhoPage } from './pages/WhoPage'
 import { UserProvider } from './state/UserProvider'
@@ -17,7 +18,7 @@ function RequireUser() {
     return <output className="visually-hidden">Abrindo…</output>
   }
   if (state.status === 'none') {
-    return <Navigate to="/quem" replace state={{ from: location.pathname }} />
+    return <Navigate to="/quem" replace state={{ from: location.pathname + location.search }} />
   }
   return <Outlet />
 }

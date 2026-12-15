@@ -11,6 +11,22 @@
   gap: var(--space-2);
 }
 
+/* Cabeçalho com título à esquerda e ações à direita. */
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .title {
   font-size: var(--text-3xl);
 }
