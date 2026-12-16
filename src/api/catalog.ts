@@ -69,6 +69,7 @@ export const SOURCES = {
   HIMALAYAS: 'Himalayas',
   API_BR: 'API BR',
   ITJOBS: 'ITJobs.pt',
+  FREEHIRE: 'freehire',
 } as const
 export type Source = keyof typeof SOURCES
 
