@@ -100,14 +100,14 @@ describe('Hoje', () => {
         runs = [run({ id: 7, newCount: 2, status: 'SUCCEEDED' })]
         return json({
           runs: [run({ id: 7, status: 'RUNNING' })],
-          disabledSources: ['MEU_PADRINHO'],
+          disabledSources: ['MEU_PADRINHO', 'FREEHIRE'],
         })
       },
     })
     renderApp('/')
     await userEvent.click(await screen.findByRole('button', { name: 'Buscar agora' }))
     expect(await screen.findByText(/2 vagas novas/)).toBeInTheDocument()
-    expect(screen.getByText('Desligadas no back: Meu Padrinho.')).toBeInTheDocument()
+    expect(screen.getByText('Desligadas no back: Meu Padrinho, freehire.')).toBeInTheDocument()
   })
 
   it('explica quando não dá para buscar (409)', async () => {
