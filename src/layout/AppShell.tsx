@@ -6,9 +6,9 @@ import {
   IconUser,
 } from '@tabler/icons-react'
 import type { CSSProperties } from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet } from 'react-router'
 import { userColor, userInitial } from '../api/users'
-import { useCurrentUser } from '../state/userContext'
+import { useCurrentUser, useUserContext } from '../state/userContext'
 import { Logo } from '../ui/Logo'
 import styles from './AppShell.module.css'
 
@@ -67,6 +67,7 @@ const NAV_ITEMS: NavItem[] = [
  */
 export function AppShell() {
   const user = useCurrentUser()
+  const { signOut } = useUserContext()
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#conteudo">
@@ -96,17 +97,18 @@ export function AppShell() {
             </li>
           ))}
         </ul>
-        <Link
-          to="/quem"
+        <button
+          type="button"
           className={styles.user}
           style={userColor(user.id)}
-          aria-label={`${user.name}: trocar de pessoa`}
+          aria-label={`${user.name}: sair`}
+          onClick={() => void signOut()}
         >
           {userInitial(user.name)}
           <span className={styles.tooltip} aria-hidden="true">
-            Trocar de pessoa
+            Sair
           </span>
-        </Link>
+        </button>
       </nav>
       <main id="conteudo" className={styles.panel} tabIndex={-1}>
         <Outlet />

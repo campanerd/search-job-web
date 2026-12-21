@@ -1,9 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { UserContext, type UserContextValue } from '../state/userContext'
 import { AppShell } from './AppShell'
+
+const signOut = vi.fn<() => Promise<void>>(async () => {})
 
 const userValue: UserContextValue = {
   state: {
@@ -11,7 +13,8 @@ const userValue: UserContextValue = {
     user: { id: 2, name: 'Davi', about: null, createdAt: '', updatedAt: '' },
   },
   selectUser: () => {},
-  clearUser: () => {},
+  signIn: async () => {},
+  signOut,
 }
 
 function renderShell(path = '/') {
@@ -24,7 +27,6 @@ function renderShell(path = '/') {
             <Route path="vagas" element={<p>tela vagas</p>} />
             <Route path="candidaturas" element={<p>tela candidaturas</p>} />
           </Route>
-          <Route path="quem" element={<p>tela quem</p>} />
         </Routes>
       </MemoryRouter>
     </UserContext.Provider>,
@@ -62,11 +64,11 @@ describe('AppShell', () => {
     expect(screen.getByRole('main')).toHaveAttribute('id', 'conteudo')
   })
 
-  it('mostra quem está usando e leva para trocar de pessoa', async () => {
+  it('mostra quem está logado e sai ao clicar no avatar', async () => {
     renderShell()
-    const user = screen.getByRole('link', { name: 'Davi: trocar de pessoa' })
+    const user = screen.getByRole('button', { name: 'Davi: sair' })
     expect(user).toHaveTextContent('D')
     await userEvent.click(user)
-    expect(screen.getByText('tela quem')).toBeInTheDocument()
+    expect(signOut).toHaveBeenCalledOnce()
   })
 })

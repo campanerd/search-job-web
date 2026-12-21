@@ -18,6 +18,9 @@ export default defineConfig({
         target: apiTarget,
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
+        // O cookie de renovação do back tem Path=/auth. Sem esta troca o navegador, que vê o
+        // endereço /api/auth/..., nunca o enviaria de volta.
+        cookiePathRewrite: { '/auth': '/api/auth' },
       },
     },
   },

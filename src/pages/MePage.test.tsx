@@ -56,9 +56,7 @@ describe('Eu', () => {
     await userEvent.type(screen.getByLabelText('Um pouco sobre você'), 'Estudo Java na Fatec.')
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
 
-    expect(
-      await screen.findByRole('link', { name: 'Davi C.: trocar de pessoa' }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Davi C.: sair' })).toBeInTheDocument()
     expect(bodiesOf(fetchMock, 'PUT', '/api/users/2')).toEqual([
       { name: 'Davi C.', about: 'Estudo Java na Fatec.' },
     ])
