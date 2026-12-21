@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/logo.svg" alt="Logo do rumo: uma bússola com a agulha amarela e coral" width="96" />
+
 # rumo (front-end)
 
 **A tela do rumo: cadastre o que você procura e veja as vagas de TI da que mais combina para a que menos.**
