@@ -4,7 +4,6 @@ import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import { AppProviders, AppRoutes } from '../App'
 import type { User } from '../api/users'
-import { USER_STORAGE_KEY } from '../state/UserProvider'
 
 export const davi: User = {
   id: 2,
@@ -16,16 +15,31 @@ export const davi: User = {
 
 export type Handler = (body: unknown, url: URL) => Response | Promise<Response>
 
+export const tokenBody = { accessToken: 'token-de-teste', tokenType: 'Bearer', expiresIn: 900 }
+
+/** O que o back responde a quem já tem a sessão (cookie de renovação válido): o Davi. */
+const loggedInRoutes: Record<string, Handler> = {
+  'POST /api/auth/refresh': () => Response.json(tokenBody),
+  'GET /api/auth/me': () =>
+    Response.json({
+      id: davi.id,
+      name: davi.name,
+      email: 'davi@example.com',
+      createdAt: davi.createdAt,
+    }),
+}
+
 /**
  * Back falso. Cada chave é "MÉTODO /api/caminho" (com ou sem a query); a com query ganha.
  * Chamada que nenhuma chave cobre falha o teste, para nada escapar sem ser visto.
  */
 export function stubApi(routes: Record<string, Handler>) {
+  const all = { ...loggedInRoutes, ...routes }
   const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
     const method = init?.method ?? 'GET'
     const url = new URL(String(input), 'http://localhost')
     const handler =
-      routes[`${method} ${url.pathname}${url.search}`] ?? routes[`${method} ${url.pathname}`]
+      all[`${method} ${url.pathname}${url.search}`] ?? all[`${method} ${url.pathname}`]
     if (!handler) throw new Error(`Chamada inesperada: ${method} ${url.pathname}${url.search}`)
     const body = typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined
     return handler(body, url)
@@ -54,9 +68,8 @@ export const page = <T,>(items: T[]) => ({
   totalPages: items.length === 0 ? 0 : 1,
 })
 
-/** O app inteiro numa URL, com o Davi já escolhido. */
+/** O app inteiro numa URL, com o Davi já logado (ver `loggedInRoutes`). */
 export function renderApp(path: string) {
-  localStorage.setItem(USER_STORAGE_KEY, String(davi.id))
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
