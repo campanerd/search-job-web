@@ -1,7 +1,12 @@
 // Cliente HTTP único. As chamadas vão para /api/... e o proxy do Vite entrega o caminho sem o
 // prefixo ao back.
 
+import { getAccessToken, notifySessionLost, refreshAccessToken } from './session'
+
 const API_PREFIX = '/api'
+
+/** Rotas de entrada e saída: um 401 aqui é a resposta, não uma sessão vencida a renovar. */
+const NO_RENEWAL = new Set(['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'])
 
 type QueryValue = string | number | boolean | null | undefined
 
@@ -54,13 +59,20 @@ async function readServerMessage(response: Response): Promise<string | null> {
   return null
 }
 
-async function execute(method: string, path: string, options: RequestOptions): Promise<Response> {
-  let response: Response
+async function attempt(method: string, path: string, options: RequestOptions): Promise<Response> {
+  const headers: Record<string, string> = {}
+  if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+  const token = getAccessToken()
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
   try {
-    response = await fetch(buildUrl(path, options.query), {
+    return await fetch(buildUrl(path, options.query), {
       method,
       signal: options.signal,
-      headers: options.body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     })
   } catch (error) {
@@ -68,6 +80,18 @@ async function execute(method: string, path: string, options: RequestOptions): P
       throw error
     }
     throw new ApiError(0, null)
+  }
+}
+
+async function execute(method: string, path: string, options: RequestOptions): Promise<Response> {
+  let response = await attempt(method, path, options)
+  // Token de acesso vencido: renova uma vez e repete. Se a renovação for recusada, a sessão acabou.
+  if (response.status === 401 && !NO_RENEWAL.has(path)) {
+    if (await refreshAccessToken()) {
+      response = await attempt(method, path, options)
+    } else {
+      notifySessionLost()
+    }
   }
   if (!response.ok) {
     throw new ApiError(response.status, await readServerMessage(response))
