@@ -1,6 +1,6 @@
 import { request } from './http'
 
-/** Pessoa que usa o app. Sem login: só o nome, único sem diferenciar maiúsculas. */
+/** Pessoa que usa o app. O nome é único, sem diferenciar maiúsculas; o e-mail só `/auth/me` traz. */
 export interface User {
   id: number
   name: string
@@ -11,12 +11,8 @@ export interface User {
 
 export const usersQueryKey = ['users'] as const
 
-export const listUsers = (signal?: AbortSignal) => request<User[]>('GET', '/users', { signal })
-
 export const getUser = (id: number, signal?: AbortSignal) =>
   request<User>('GET', `/users/${id}`, { signal })
-
-export const createUser = (name: string) => request<User>('POST', '/users', { body: { name } })
 
 const USER_COLORS = [
   { background: 'var(--sun-400)', color: 'var(--sun-900)' },

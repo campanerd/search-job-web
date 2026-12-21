@@ -5,8 +5,11 @@ export type UserState = { status: 'loading' } | { status: 'none' } | { status: '
 
 export interface UserContextValue {
   state: UserState
+  /** Entra com e-mail e senha. Erros sobem como `ApiError` para a tela explicar. */
+  signIn: (email: string, password: string) => Promise<void>
+  signOut: () => Promise<void>
+  /** Troca os dados de quem está logado (por exemplo, depois de editar o nome). */
   selectUser: (user: User) => void
-  clearUser: () => void
 }
 
 export const UserContext = createContext<UserContextValue | null>(null)
@@ -14,16 +17,16 @@ export const UserContext = createContext<UserContextValue | null>(null)
 export function useUserContext(): UserContextValue {
   const value = useContext(UserContext)
   if (!value) {
-    throw new Error('UserProvider ausente')
+    throw new Error('AuthProvider ausente')
   }
   return value
 }
 
-/** Só dentro das telas protegidas: lá sempre há um usuário escolhido. */
+/** Só dentro das telas protegidas: lá sempre há alguém logado. */
 export function useCurrentUser(): User {
   const { state } = useUserContext()
   if (state.status !== 'ready') {
-    throw new Error('Nenhum usuário escolhido')
+    throw new Error('Ninguém logado')
   }
   return state.user
 }

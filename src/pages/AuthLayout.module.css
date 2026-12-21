@@ -1,0 +1,98 @@
+.screen {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--space-6) var(--space-4);
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(circle at 12px 12px, var(--color-canvas-pattern) 2.5px, transparent 3px),
+    linear-gradient(
+      45deg,
+      transparent 47%,
+      var(--color-canvas-pattern) 47%,
+      var(--color-canvas-pattern) 53%,
+      transparent 53%
+    );
+  background-size:
+    24px 24px,
+    48px 48px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: min(100%, 30rem);
+  padding: var(--space-8);
+  border: var(--border-width) solid var(--color-outline);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: 8px 8px 0 var(--color-shadow);
+  animation: rise var(--dur-slow) var(--ease-pop) both;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  font-size: var(--text-3xl);
+}
+
+.lead {
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.formError {
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-missing-bg);
+  color: var(--color-missing-text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.switch {
+  color: var(--color-text-muted);
+}
+
+.switch a {
+  color: inherit;
+  font-weight: var(--weight-medium);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .card {
+    padding: var(--space-5);
+    box-shadow: 5px 5px 0 var(--color-shadow);
+  }
+
+  .title {
+    font-size: var(--text-2xl);
+  }
+}

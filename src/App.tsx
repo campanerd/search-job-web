@@ -10,11 +10,12 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfilesPage } from './pages/ProfilesPage'
 import { ShowcasePage } from './pages/ShowcasePage'
 import { TodayPage } from './pages/TodayPage'
-import { WhoPage } from './pages/WhoPage'
-import { UserProvider } from './state/UserProvider'
+import { LoginPage } from './pages/LoginPage'
+import { RegisterPage } from './pages/RegisterPage'
+import { AuthProvider } from './state/AuthProvider'
 import { useUserContext } from './state/userContext'
 
-/** Telas que precisam de alguém escolhido; sem ninguém, vai para "Quem está buscando?". */
+/** Telas que precisam de alguém logado; sem ninguém, vai para a entrada e volta depois. */
 function RequireUser() {
   const { state } = useUserContext()
   const location = useLocation()
@@ -22,7 +23,7 @@ function RequireUser() {
     return <output className="visually-hidden">Abrindo…</output>
   }
   if (state.status === 'none') {
-    return <Navigate to="/quem" replace state={{ from: location.pathname + location.search }} />
+    return <Navigate to="/entrar" replace state={{ from: location.pathname + location.search }} />
   }
   return <Outlet />
 }
@@ -31,7 +32,8 @@ function RequireUser() {
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="quem" element={<WhoPage />} />
+      <Route path="entrar" element={<LoginPage />} />
+      <Route path="cadastro" element={<RegisterPage />} />
       <Route element={<RequireUser />}>
         <Route element={<AppShell />}>
           <Route index element={<TodayPage />} />
@@ -47,11 +49,11 @@ export function AppRoutes() {
   )
 }
 
-/** Dados do servidor (cache das consultas) e a pessoa escolhida. */
+/** Dados do servidor (cache das consultas) e quem está logado. */
 export function AppProviders({ client, children }: { client: QueryClient; children: ReactNode }) {
   return (
     <QueryClientProvider client={client}>
-      <UserProvider>{children}</UserProvider>
+      <AuthProvider>{children}</AuthProvider>
     </QueryClientProvider>
   )
 }
