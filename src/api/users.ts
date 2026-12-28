@@ -11,8 +11,8 @@ export interface User {
 
 export const usersQueryKey = ['users'] as const
 
-export const getUser = (id: number, signal?: AbortSignal) =>
-  request<User>('GET', `/users/${id}`, { signal })
+/** Quem está logado: o back usa o token, então a rota não leva o id. */
+export const getUser = (signal?: AbortSignal) => request<User>('GET', '/users/me', { signal })
 
 const USER_COLORS = [
   { background: 'var(--sun-400)', color: 'var(--sun-900)' },

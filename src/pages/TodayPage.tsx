@@ -54,15 +54,15 @@ export function TodayPage() {
   const user = useCurrentUser()
   const profiles = useQuery({
     queryKey: profilesKey(user.id),
-    queryFn: ({ signal }) => listProfiles(user.id, signal),
+    queryFn: ({ signal }) => listProfiles(signal),
   })
   const applications = useQuery({
     queryKey: applicationsKey(user.id),
-    queryFn: ({ signal }) => listApplications(user.id, signal),
+    queryFn: ({ signal }) => listApplications(signal),
   })
   const skills = useQuery({
     queryKey: skillsKey(user.id),
-    queryFn: ({ signal }) => getSkills(user.id, signal),
+    queryFn: ({ signal }) => getSkills(signal),
   })
   const list = profiles.data ?? []
   const matches = useQueries({

@@ -99,17 +99,17 @@ export const getJob = (id: number, signal?: AbortSignal) =>
   request<JobDetail>('GET', `/jobs/${id}`, { signal })
 
 /** Análise já feita; 404 quando ainda não foi pedida. */
-export const getAnalysis = (jobId: number, userId: number, signal?: AbortSignal) =>
-  request<JobAnalysis>('GET', `/jobs/${jobId}/analysis`, { query: { userId }, signal })
+export const getAnalysis = (jobId: number, signal?: AbortSignal) =>
+  request<JobAnalysis>('GET', `/jobs/${jobId}/analysis`, { signal })
 
-export const analyzeJob = (jobId: number, userId: number, refresh = false) =>
-  request<JobAnalysis>('POST', `/jobs/${jobId}/analysis`, { query: { userId, refresh } })
+export const analyzeJob = (jobId: number, refresh = false) =>
+  request<JobAnalysis>('POST', `/jobs/${jobId}/analysis`, { query: { refresh } })
 
-export const listAnswers = (userId: number, jobId: number, signal?: AbortSignal) =>
-  request<Answer[]>('GET', `/users/${userId}/jobs/${jobId}/answers`, { signal })
+export const listAnswers = (jobId: number, signal?: AbortSignal) =>
+  request<Answer[]>('GET', `/users/me/jobs/${jobId}/answers`, { signal })
 
-export const createAnswer = (userId: number, jobId: number, question: string) =>
-  request<Answer>('POST', `/users/${userId}/jobs/${jobId}/answers`, { body: { question } })
+export const createAnswer = (jobId: number, question: string) =>
+  request<Answer>('POST', `/users/me/jobs/${jobId}/answers`, { body: { question } })
 
-export const deleteAnswer = (userId: number, jobId: number, answerId: number) =>
-  send('DELETE', `/users/${userId}/jobs/${jobId}/answers/${answerId}`)
+export const deleteAnswer = (jobId: number, answerId: number) =>
+  send('DELETE', `/users/me/jobs/${jobId}/answers/${answerId}`)

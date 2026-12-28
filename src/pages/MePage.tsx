@@ -17,7 +17,7 @@ export function MePage() {
   const user = useCurrentUser()
   const skills = useQuery({
     queryKey: skillsKey(user.id),
-    queryFn: ({ signal }) => getSkills(user.id, signal),
+    queryFn: ({ signal }) => getSkills(signal),
   })
 
   return (
@@ -55,7 +55,7 @@ function AboutForm() {
   const [saved, setSaved] = useState(false)
 
   const mutation = useMutation({
-    mutationFn: () => updateUser(user.id, name.trim(), about.trim() || null),
+    mutationFn: () => updateUser(name.trim(), about.trim() || null),
     onSuccess: async (updated) => {
       await queryClient.invalidateQueries({ queryKey: usersQueryKey })
       selectUser(updated)
@@ -137,7 +137,7 @@ function SkillsForm({ initial }: { initial: Skill[] }) {
   }
 
   const mutation = useMutation({
-    mutationFn: () => replaceSkills(user.id, skills),
+    mutationFn: () => replaceSkills(skills),
     onSuccess: async (result) => {
       // A lista volta do back com a grafia que ele guardou ("java" pode virar "Java").
       setSkills(result.map(({ name, level }) => ({ name, level })))

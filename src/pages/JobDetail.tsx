@@ -68,7 +68,7 @@ export function JobDetail({ jobId, match, percent }: JobDetailProps) {
   const job = useQuery({ queryKey: jobKey(jobId), queryFn: ({ signal }) => getJob(jobId, signal) })
   const skills = useQuery({
     queryKey: skillsKey(user.id),
-    queryFn: ({ signal }) => getSkills(user.id, signal),
+    queryFn: ({ signal }) => getSkills(signal),
   })
 
   if (job.isPending) return <SkeletonList rows={4} label="Carregando a vaga" />
@@ -241,16 +241,16 @@ function ApplicationControl({ jobId }: { jobId: number }) {
   const queryClient = useQueryClient()
   const applications = useQuery({
     queryKey: applicationsKey(user.id),
-    queryFn: ({ signal }) => listApplications(user.id, signal),
+    queryFn: ({ signal }) => listApplications(signal),
   })
   const current = applications.data?.find((application) => application.jobId === jobId)
 
   const mutation = useMutation({
     mutationFn: async (status: ApplicationStatus | null) => {
       if (status === null) {
-        await deleteApplication(user.id, jobId)
+        await deleteApplication(jobId)
       } else {
-        await saveApplication(user.id, jobId, status, current?.notes ?? null)
+        await saveApplication(jobId, status, current?.notes ?? null)
       }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: applicationsKey(user.id) }),
@@ -291,7 +291,7 @@ function AnalysisSection({ jobId }: { jobId: number }) {
     queryKey: key,
     queryFn: async ({ signal }) => {
       try {
-        return await getAnalysis(jobId, user.id, signal)
+        return await getAnalysis(jobId, signal)
       } catch (error) {
         // 404 = ainda não foi pedida: não é erro para mostrar.
         if (error instanceof ApiError && error.status === 404) return null
@@ -300,7 +300,7 @@ function AnalysisSection({ jobId }: { jobId: number }) {
     },
   })
   const analyze = useMutation({
-    mutationFn: (refresh: boolean) => analyzeJob(jobId, user.id, refresh),
+    mutationFn: (refresh: boolean) => analyzeJob(jobId, refresh),
     onSuccess: (result) => queryClient.setQueryData(key, result),
   })
 
@@ -367,17 +367,17 @@ function AnswersSection({ jobId }: { jobId: number }) {
   const [copied, setCopied] = useState<number | null>(null)
   const answers = useQuery({
     queryKey: key,
-    queryFn: ({ signal }) => listAnswers(user.id, jobId, signal),
+    queryFn: ({ signal }) => listAnswers(jobId, signal),
   })
   const create = useMutation({
-    mutationFn: (text: string) => createAnswer(user.id, jobId, text),
+    mutationFn: (text: string) => createAnswer(jobId, text),
     onSuccess: async () => {
       setQuestion('')
       await queryClient.invalidateQueries({ queryKey: key })
     },
   })
   const remove = useMutation({
-    mutationFn: (answerId: number) => deleteAnswer(user.id, jobId, answerId),
+    mutationFn: (answerId: number) => deleteAnswer(jobId, answerId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
   })
 

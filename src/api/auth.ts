@@ -39,8 +39,5 @@ export async function logout(): Promise<void> {
   }
 }
 
-/** Quem está logado (com o `about`, que `/auth/me` não traz). */
-export async function loadCurrentUser(signal?: AbortSignal): Promise<User> {
-  const me = await request<CurrentUser>('GET', '/auth/me', { signal })
-  return getUser(me.id, signal)
-}
+/** Quem está logado (nome e `about`). */
+export const loadCurrentUser = (signal?: AbortSignal): Promise<User> => getUser(signal)
