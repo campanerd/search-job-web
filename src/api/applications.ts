@@ -15,19 +15,14 @@ export interface Application {
 
 export const applicationsKey = (userId: number) => ['applications', userId] as const
 
-export const listApplications = (userId: number, signal?: AbortSignal) =>
-  request<Application[]>('GET', `/users/${userId}/applications`, { signal })
+export const listApplications = (signal?: AbortSignal) =>
+  request<Application[]>('GET', '/users/me/applications', { signal })
 
 /** Cria ou atualiza (o back guarda uma por pessoa e vaga). */
-export const saveApplication = (
-  userId: number,
-  jobId: number,
-  status: ApplicationStatus,
-  notes: string | null,
-) =>
-  request<Application>('PUT', `/users/${userId}/applications/${jobId}`, {
+export const saveApplication = (jobId: number, status: ApplicationStatus, notes: string | null) =>
+  request<Application>('PUT', `/users/me/applications/${jobId}`, {
     body: { status, notes },
   })
 
-export const deleteApplication = (userId: number, jobId: number) =>
-  send('DELETE', `/users/${userId}/applications/${jobId}`)
+export const deleteApplication = (jobId: number) =>
+  send('DELETE', `/users/me/applications/${jobId}`)

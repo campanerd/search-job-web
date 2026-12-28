@@ -51,7 +51,7 @@ export function ProfilesPage() {
   const [params, setParams] = useSearchParams()
   const profiles = useQuery({
     queryKey: profilesKey(user.id),
-    queryFn: ({ signal }) => listProfiles(user.id, signal),
+    queryFn: ({ signal }) => listProfiles(signal),
   })
 
   const list = profiles.data ?? []
@@ -201,7 +201,7 @@ function LoadedEditor({
   )
 }
 
-type FormState = Omit<ProfileInput, 'userId' | 'minSalary'> & { minSalary: string }
+type FormState = Omit<ProfileInput, 'minSalary'> & { minSalary: string }
 
 function toForm(profile: Profile | null): FormState {
   return {
@@ -320,7 +320,6 @@ function ProfileEditor({
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
     save.mutate({
-      userId,
       name,
       level: form.level,
       area: form.area,

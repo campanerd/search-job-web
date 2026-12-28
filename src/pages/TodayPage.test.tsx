@@ -29,10 +29,10 @@ const run = (overrides: Partial<SyncRun>): SyncRun => ({
 describe('Hoje', () => {
   it('sem perfil nem habilidades, mostra os primeiros passos', async () => {
     stubApi({
-      'GET /api/users/2': () => json(davi),
+      'GET /api/users/me': () => json(davi),
       'GET /api/profiles': () => json([]),
-      'GET /api/users/2/applications': () => json([]),
-      'GET /api/users/2/skills': () => json([]),
+      'GET /api/users/me/applications': () => json([]),
+      'GET /api/users/me/skills': () => json([]),
       'GET /api/sync/runs': () => json(page([])),
     })
     renderApp('/')
@@ -48,7 +48,7 @@ describe('Hoje', () => {
     const recent = new Date()
     const today = `${recent.getFullYear()}-${String(recent.getMonth() + 1).padStart(2, '0')}-${String(recent.getDate()).padStart(2, '0')}T08:00:00`
     stubApi({
-      'GET /api/users/2': () => json(davi),
+      'GET /api/users/me': () => json(davi),
       'GET /api/profiles': () => json([backendProfile]),
       'GET /api/profiles/10/technologies': () =>
         json([{ technologyId: 1, name: 'Spring', requirement: 'PREFERRED', weight: 4 }]),
@@ -59,7 +59,7 @@ describe('Hoje', () => {
             match(job(2, { title: 'Antiga', publishedAt: '2026-01-01T08:00:00' }), 4),
           ]),
         ),
-      'GET /api/users/2/applications': () =>
+      'GET /api/users/me/applications': () =>
         json([
           {
             jobId: 5,
@@ -71,7 +71,7 @@ describe('Hoje', () => {
             updatedAt: today,
           },
         ]),
-      'GET /api/users/2/skills': () => json([{ technologyId: 1, name: 'Java', level: 'BASIC' }]),
+      'GET /api/users/me/skills': () => json([{ technologyId: 1, name: 'Java', level: 'BASIC' }]),
       'GET /api/sync/runs': () => json(page([run({ newCount: 3 })])),
     })
     renderApp('/')
@@ -91,10 +91,10 @@ describe('Hoje', () => {
   it('busca vagas e mostra o resultado quando a rodada termina', async () => {
     let runs: SyncRun[] = []
     stubApi({
-      'GET /api/users/2': () => json(davi),
+      'GET /api/users/me': () => json(davi),
       'GET /api/profiles': () => json([]),
-      'GET /api/users/2/applications': () => json([]),
-      'GET /api/users/2/skills': () => json([]),
+      'GET /api/users/me/applications': () => json([]),
+      'GET /api/users/me/skills': () => json([]),
       'GET /api/sync/runs': () => json(page(runs)),
       'POST /api/sync': () => {
         runs = [run({ id: 7, newCount: 2, status: 'SUCCEEDED' })]
@@ -112,10 +112,10 @@ describe('Hoje', () => {
 
   it('explica quando não dá para buscar (409)', async () => {
     stubApi({
-      'GET /api/users/2': () => json(davi),
+      'GET /api/users/me': () => json(davi),
       'GET /api/profiles': () => json([]),
-      'GET /api/users/2/applications': () => json([]),
-      'GET /api/users/2/skills': () => json([]),
+      'GET /api/users/me/applications': () => json([]),
+      'GET /api/users/me/skills': () => json([]),
       'GET /api/sync/runs': () => json(page([])),
       'POST /api/sync': () => json({}, 409),
     })

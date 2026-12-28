@@ -17,14 +17,14 @@ export interface Technology {
 export const skillsKey = (userId: number) => ['skills', userId] as const
 export const technologiesKey = (name: string) => ['technologies', name] as const
 
-export const updateUser = (id: number, name: string, about: string | null) =>
-  request<User>('PUT', `/users/${id}`, { body: { name, about } })
+export const updateUser = (name: string, about: string | null) =>
+  request<User>('PUT', '/users/me', { body: { name, about } })
 
-export const getSkills = (userId: number, signal?: AbortSignal) =>
-  request<Skill[]>('GET', `/users/${userId}/skills`, { signal })
+export const getSkills = (signal?: AbortSignal) =>
+  request<Skill[]>('GET', '/users/me/skills', { signal })
 
-export const replaceSkills = (userId: number, items: { name: string; level: SkillLevel }[]) =>
-  request<Skill[]>('PUT', `/users/${userId}/skills`, { body: items })
+export const replaceSkills = (items: { name: string; level: SkillLevel }[]) =>
+  request<Skill[]>('PUT', '/users/me/skills', { body: items })
 
 /** Tecnologias conhecidas cujo nome contém o texto (para sugerir enquanto se digita). */
 export const searchTechnologies = (name: string, signal?: AbortSignal) =>

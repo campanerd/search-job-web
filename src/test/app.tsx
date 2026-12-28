@@ -20,13 +20,6 @@ export const tokenBody = { accessToken: 'token-de-teste', tokenType: 'Bearer', e
 /** O que o back responde a quem já tem a sessão (cookie de renovação válido): o Davi. */
 const loggedInRoutes: Record<string, Handler> = {
   'POST /api/auth/refresh': () => Response.json(tokenBody),
-  'GET /api/auth/me': () =>
-    Response.json({
-      id: davi.id,
-      name: davi.name,
-      email: 'davi@example.com',
-      createdAt: davi.createdAt,
-    }),
 }
 
 /**

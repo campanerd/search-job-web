@@ -63,7 +63,7 @@ export function ApplicationsPage() {
   const user = useCurrentUser()
   const applications = useQuery({
     queryKey: applicationsKey(user.id),
-    queryFn: ({ signal }) => listApplications(user.id, signal),
+    queryFn: ({ signal }) => listApplications(signal),
   })
   const list = applications.data ?? []
 
@@ -142,14 +142,14 @@ function ApplicationCard({ application }: { application: Application }) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: applicationsKey(user.id) })
   const save = useMutation({
     mutationFn: (change: { status: ApplicationStatus; notes: string | null }) =>
-      saveApplication(user.id, application.jobId, change.status, change.notes),
+      saveApplication(application.jobId, change.status, change.notes),
     onSuccess: async () => {
       setEditing(false)
       await refresh()
     },
   })
   const remove = useMutation({
-    mutationFn: () => deleteApplication(user.id, application.jobId),
+    mutationFn: () => deleteApplication(application.jobId),
     onSuccess: refresh,
   })
 

@@ -44,7 +44,7 @@ export function JobsPage() {
   const [params, setParams] = useSearchParams()
   const profiles = useQuery({
     queryKey: profilesKey(user.id),
-    queryFn: ({ signal }) => listProfiles(user.id, signal),
+    queryFn: ({ signal }) => listProfiles(signal),
   })
   const list = profiles.data ?? []
   const requested = params.get('perfil')
@@ -133,7 +133,7 @@ function useApplicationsByJob(): Map<number, Application> {
   const user = useCurrentUser()
   const applications = useQuery({
     queryKey: applicationsKey(user.id),
-    queryFn: ({ signal }) => listApplications(user.id, signal),
+    queryFn: ({ signal }) => listApplications(signal),
   })
   return new Map((applications.data ?? []).map((application) => [application.jobId, application]))
 }

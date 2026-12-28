@@ -10,7 +10,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('Perfis', () => {
   it('sem perfis, convida a criar o primeiro', async () => {
-    stubApi({ 'GET /api/users/2': () => json(davi), 'GET /api/profiles': () => json([]) })
+    stubApi({ 'GET /api/users/me': () => json(davi), 'GET /api/profiles': () => json([]) })
     renderApp('/perfis')
     await userEvent.click(await screen.findByRole('button', { name: 'Criar o primeiro perfil' }))
     expect(screen.getByLabelText('Nome do perfil')).toBeInTheDocument()
@@ -20,7 +20,7 @@ describe('Perfis', () => {
     let profiles: Profile[] = []
     const created: Profile = { ...backendProfile, id: 11, name: 'Java remoto' }
     const fetchMock = stubApi({
-      'GET /api/users/2': () => json(davi),
+      'GET /api/users/me': () => json(davi),
       'GET /api/profiles': () => json(profiles),
       'GET /api/technologies': () => json([{ id: 1, name: 'Java' }]),
       'POST /api/profiles': () => {
@@ -42,8 +42,8 @@ describe('Perfis', () => {
 
     // O aviso reaparece quando a tela troca para o editor do perfil recém-criado.
     await waitFor(() => expect(screen.getByText('Perfil salvo.')).toBeInTheDocument())
+    expect(bodiesOf(fetchMock, 'POST', '/api/profiles')[0]).not.toHaveProperty('userId')
     expect(bodiesOf(fetchMock, 'POST', '/api/profiles')[0]).toMatchObject({
-      userId: 2,
       name: 'Java remoto',
       workMode: 'REMOTE',
       level: null,
@@ -58,7 +58,7 @@ describe('Perfis', () => {
 
   it('valida o nome e o salário antes de chamar o servidor', async () => {
     const fetchMock = stubApi({
-      'GET /api/users/2': () => json(davi),
+      'GET /api/users/me': () => json(davi),
       'GET /api/profiles': () => json([]),
     })
     renderApp('/perfis?perfil=novo')
@@ -71,7 +71,7 @@ describe('Perfis', () => {
 
   it('explica o nome repetido', async () => {
     stubApi({
-      'GET /api/users/2': () => json(davi),
+      'GET /api/users/me': () => json(davi),
       'GET /api/profiles': () => json([]),
       'POST /api/profiles': () => json({}, 409),
     })
@@ -85,7 +85,7 @@ describe('Perfis', () => {
 
   it('abre o perfil com as tecnologias e aplica a sugestão da IA sem salvar', async () => {
     const fetchMock = stubApi({
-      'GET /api/users/2': () => json(davi),
+      'GET /api/users/me': () => json(davi),
       'GET /api/profiles': () => json([backendProfile]),
       'GET /api/profiles/10/technologies': () =>
         json([{ technologyId: 1, name: 'Java', requirement: 'REQUIRED', weight: 5 }]),
@@ -120,7 +120,7 @@ describe('Perfis', () => {
 
   it('mostra a mensagem do back quando a IA está desligada', async () => {
     stubApi({
-      'GET /api/users/2': () => json(davi),
+      'GET /api/users/me': () => json(davi),
       'GET /api/profiles': () => json([backendProfile]),
       'GET /api/profiles/10/technologies': () => json([]),
       'POST /api/profiles/10/ai/suggest': () =>
@@ -136,7 +136,7 @@ describe('Perfis', () => {
   it('apaga o perfil só depois de confirmar', async () => {
     let profiles = [backendProfile]
     const fetchMock = stubApi({
-      'GET /api/users/2': () => json(davi),
+      'GET /api/users/me': () => json(davi),
       'GET /api/profiles': () => json(profiles),
       'GET /api/profiles/10/technologies': () => json([]),
       'DELETE /api/profiles/10': () => {

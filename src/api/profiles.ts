@@ -30,7 +30,8 @@ export interface Profile {
   updatedAt: string
 }
 
-export type ProfileInput = Omit<Profile, 'id' | 'createdAt' | 'updatedAt'>
+/** O dono do perfil é quem está logado: o back não recebe o `userId`. */
+export type ProfileInput = Omit<Profile, 'id' | 'userId' | 'createdAt' | 'updatedAt'>
 
 export interface ProfileTechnology {
   technologyId: number
@@ -77,8 +78,8 @@ export const profileTechnologiesKey = (profileId: number) =>
   ['profile-technologies', profileId] as const
 export const matchesKey = (profileId: number) => ['matches', profileId] as const
 
-export const listProfiles = (userId: number, signal?: AbortSignal) =>
-  request<Profile[]>('GET', '/profiles', { query: { userId }, signal })
+export const listProfiles = (signal?: AbortSignal) =>
+  request<Profile[]>('GET', '/profiles', { signal })
 
 export const createProfile = (input: ProfileInput) =>
   request<Profile>('POST', '/profiles', { body: input })

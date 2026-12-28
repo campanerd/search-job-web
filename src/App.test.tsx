@@ -16,7 +16,7 @@ describe('AppRoutes com alguém logado', () => {
     ['/eu', 'Davi'],
     ['/vitrine', 'Vitrine'],
   ])('%s abre a tela %s dentro da moldura', async (path, title) => {
-    stubApi({ 'GET /api/users/2': () => json({ id: 2, name: 'Davi', about: null }) })
+    stubApi({ 'GET /api/users/me': () => json({ id: 2, name: 'Davi', about: null }) })
     renderApp(path)
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Principal' })).toBeInTheDocument()
@@ -24,7 +24,7 @@ describe('AppRoutes com alguém logado', () => {
   })
 
   it('endereço desconhecido mostra a página de não encontrado', async () => {
-    stubApi({ 'GET /api/users/2': () => json({ id: 2, name: 'Davi', about: null }) })
+    stubApi({ 'GET /api/users/me': () => json({ id: 2, name: 'Davi', about: null }) })
     renderApp('/nao-existe')
     expect(
       await screen.findByRole('heading', { name: 'Página não encontrada' }),
@@ -33,7 +33,7 @@ describe('AppRoutes com alguém logado', () => {
 
   it('o avatar sai: avisa o back e volta para a entrada', async () => {
     const fetchMock = stubApi({
-      'GET /api/users/2': () => json({ id: 2, name: 'Davi', about: null }),
+      'GET /api/users/me': () => json({ id: 2, name: 'Davi', about: null }),
       'POST /api/auth/logout': () => new Response(null, { status: 204 }),
     })
     renderApp('/vagas')
