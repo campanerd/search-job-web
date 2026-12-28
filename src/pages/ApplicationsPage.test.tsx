@@ -27,8 +27,8 @@ const rejected: Application = {
 describe('Candidaturas', () => {
   it('sem nada salvo, explica como chegar aqui', async () => {
     stubApi({
-      'GET /api/users/2': () => json(davi),
-      'GET /api/users/2/applications': () => json([]),
+      'GET /api/users/me': () => json(davi),
+      'GET /api/users/me/applications': () => json([]),
     })
     renderApp('/candidaturas')
     expect(await screen.findByText('Nada no quadro ainda')).toBeInTheDocument()
@@ -36,8 +36,8 @@ describe('Candidaturas', () => {
 
   it('distribui os cards pelas colunas, com as encerradas juntas', async () => {
     stubApi({
-      'GET /api/users/2': () => json(davi),
-      'GET /api/users/2/applications': () => json([saved, rejected]),
+      'GET /api/users/me': () => json(davi),
+      'GET /api/users/me/applications': () => json([saved, rejected]),
     })
     renderApp('/candidaturas')
     const savedColumn = await screen.findByRole('region', { name: /Salvas/ })
@@ -55,25 +55,25 @@ describe('Candidaturas', () => {
 
   it('muda a situação mantendo as anotações', async () => {
     const fetchMock = stubApi({
-      'GET /api/users/2': () => json(davi),
-      'GET /api/users/2/applications': () => json([rejected]),
-      'PUT /api/users/2/applications/2': (body) => json({ ...rejected, ...(body as object) }),
+      'GET /api/users/me': () => json(davi),
+      'GET /api/users/me/applications': () => json([rejected]),
+      'PUT /api/users/me/applications/2': (body) => json({ ...rejected, ...(body as object) }),
     })
     renderApp('/candidaturas')
     await userEvent.selectOptions(
       await screen.findByLabelText('Situação de Back-end Kotlin'),
       'Entrevista',
     )
-    expect(bodiesOf(fetchMock, 'PUT', '/api/users/2/applications/2')).toEqual([
+    expect(bodiesOf(fetchMock, 'PUT', '/api/users/me/applications/2')).toEqual([
       { status: 'INTERVIEW', notes: 'Pediram 3 anos de experiência.' },
     ])
   })
 
   it('edita as anotações', async () => {
     const fetchMock = stubApi({
-      'GET /api/users/2': () => json(davi),
-      'GET /api/users/2/applications': () => json([saved]),
-      'PUT /api/users/2/applications/1': (body) => json({ ...saved, ...(body as object) }),
+      'GET /api/users/me': () => json(davi),
+      'GET /api/users/me/applications': () => json([saved]),
+      'PUT /api/users/me/applications/1': (body) => json({ ...saved, ...(body as object) }),
     })
     renderApp('/candidaturas')
     await userEvent.click(
@@ -84,7 +84,7 @@ describe('Candidaturas', () => {
       ' Falar com Ana ',
     )
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
-    expect(bodiesOf(fetchMock, 'PUT', '/api/users/2/applications/1')).toEqual([
+    expect(bodiesOf(fetchMock, 'PUT', '/api/users/me/applications/1')).toEqual([
       { status: 'SAVED', notes: 'Falar com Ana' },
     ])
   })
@@ -92,9 +92,9 @@ describe('Candidaturas', () => {
   it('tira do quadro só depois de confirmar', async () => {
     let list = [saved]
     stubApi({
-      'GET /api/users/2': () => json(davi),
-      'GET /api/users/2/applications': () => json(list),
-      'DELETE /api/users/2/applications/1': () => {
+      'GET /api/users/me': () => json(davi),
+      'GET /api/users/me/applications': () => json(list),
+      'DELETE /api/users/me/applications/1': () => {
         list = []
         return new Response(null, { status: 200 })
       },

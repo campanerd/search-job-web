@@ -9,11 +9,11 @@ afterEach(() => vi.unstubAllGlobals())
 describe('Eu', () => {
   it('acrescenta habilidades com nível e salva a lista inteira', async () => {
     const fetchMock = stubApi({
-      'GET /api/users/2': () => json(davi),
-      'GET /api/users/2/skills': () =>
+      'GET /api/users/me': () => json(davi),
+      'GET /api/users/me/skills': () =>
         json([{ technologyId: 1, name: 'Java', level: 'INTERMEDIATE' }]),
       'GET /api/technologies': () => json([{ id: 3, name: 'Docker' }]),
-      'PUT /api/users/2/skills': (body) => json(body),
+      'PUT /api/users/me/skills': (body) => json(body),
     })
     renderApp('/eu')
 
@@ -25,15 +25,15 @@ describe('Eu', () => {
     await userEvent.click(save)
 
     expect(await screen.findByText('Salvo.')).toBeInTheDocument()
-    expect(bodiesOf(fetchMock, 'PUT', '/api/users/2/skills')).toEqual([
+    expect(bodiesOf(fetchMock, 'PUT', '/api/users/me/skills')).toEqual([
       [{ name: 'Docker', level: 'STUDYING' }],
     ])
   })
 
   it('não deixa a mesma tecnologia entrar duas vezes', async () => {
     stubApi({
-      'GET /api/users/2': () => json(davi),
-      'GET /api/users/2/skills': () => json([{ technologyId: 1, name: 'Java', level: 'BASIC' }]),
+      'GET /api/users/me': () => json(davi),
+      'GET /api/users/me/skills': () => json([{ technologyId: 1, name: 'Java', level: 'BASIC' }]),
       'GET /api/technologies': () => json([]),
     })
     renderApp('/eu')
@@ -43,9 +43,9 @@ describe('Eu', () => {
 
   it('salva o texto sobre a pessoa e atualiza o nome no menu', async () => {
     const fetchMock = stubApi({
-      'GET /api/users/2': () => json(davi),
-      'GET /api/users/2/skills': () => json([]),
-      'PUT /api/users/2': (body) =>
+      'GET /api/users/me': () => json(davi),
+      'GET /api/users/me/skills': () => json([]),
+      'PUT /api/users/me': (body) =>
         json({ ...davi, ...(body as object), updatedAt: '2026-12-14T10:00:00' }),
       'GET /api/users': () => json([davi]),
     })
@@ -57,7 +57,7 @@ describe('Eu', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
 
     expect(await screen.findByRole('button', { name: 'Davi C.: sair' })).toBeInTheDocument()
-    expect(bodiesOf(fetchMock, 'PUT', '/api/users/2')).toEqual([
+    expect(bodiesOf(fetchMock, 'PUT', '/api/users/me')).toEqual([
       { name: 'Davi C.', about: 'Estudo Java na Fatec.' },
     ])
   })

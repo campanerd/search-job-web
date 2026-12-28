@@ -18,7 +18,7 @@ function detail(base = first, extra: Partial<JobDetail> = {}): JobDetail {
 
 function baseRoutes(applications: Application[] = []) {
   return {
-    'GET /api/users/2': () => json(davi),
+    'GET /api/users/me': () => json(davi),
     'GET /api/profiles': () => json([backendProfile]),
     'GET /api/profiles/10/technologies': () =>
       json([
@@ -32,14 +32,14 @@ function baseRoutes(applications: Application[] = []) {
           match(second, 4, { unknownFields: ['city'] }),
         ]),
       ),
-    'GET /api/users/2/applications': () => json(applications),
-    'GET /api/users/2/skills': () => json([{ technologyId: 1, name: 'java', level: 'BASIC' }]),
+    'GET /api/users/me/applications': () => json(applications),
+    'GET /api/users/me/skills': () => json([{ technologyId: 1, name: 'java', level: 'BASIC' }]),
     'GET /api/jobs/1': () => json(detail()),
     'GET /api/jobs/2': () => json(detail(second, { technologies: [] })),
     'GET /api/jobs/1/analysis': () => json({ detail: 'ainda não' }, 404),
     'GET /api/jobs/2/analysis': () => json({ detail: 'ainda não' }, 404),
-    'GET /api/users/2/jobs/1/answers': () => json([]),
-    'GET /api/users/2/jobs/2/answers': () => json([]),
+    'GET /api/users/me/jobs/1/answers': () => json([]),
+    'GET /api/users/me/jobs/2/answers': () => json([]),
   }
 }
 
@@ -77,8 +77,8 @@ describe('Vagas', () => {
     let applications: Application[] = []
     const fetchMock = stubApi({
       ...baseRoutes(),
-      'GET /api/users/2/applications': () => json(applications),
-      'PUT /api/users/2/applications/1': () => {
+      'GET /api/users/me/applications': () => json(applications),
+      'PUT /api/users/me/applications/1': () => {
         applications = [
           {
             jobId: 1,
@@ -95,7 +95,7 @@ describe('Vagas', () => {
     })
     renderApp('/vagas')
     await userEvent.selectOptions(await screen.findByLabelText('Situação'), 'Salva')
-    expect(bodiesOf(fetchMock, 'PUT', '/api/users/2/applications/1')).toEqual([
+    expect(bodiesOf(fetchMock, 'PUT', '/api/users/me/applications/1')).toEqual([
       { status: 'SAVED', notes: null },
     ])
     const row = await screen.findByRole('button', { name: /Dev Java/ })

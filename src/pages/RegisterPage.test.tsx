@@ -24,7 +24,7 @@ describe('RegisterPage', () => {
       'POST /api/auth/register': () =>
         json({ id: 2, name: 'Davi', email: 'davi@example.com', createdAt: '' }, 201),
       'POST /api/auth/login': () => json(tokenBody),
-      'GET /api/users/2': () => json({ id: 2, name: 'Davi', about: null }),
+      'GET /api/users/me': () => json({ id: 2, name: 'Davi', about: null }),
       'GET /api/profiles': () => json([]),
     })
     renderApp('/cadastro')

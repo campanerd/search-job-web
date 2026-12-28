@@ -22,7 +22,7 @@ describe('LoginPage', () => {
     const fetchMock = stubApi({
       ...noSession,
       'POST /api/auth/login': () => json(tokenBody),
-      'GET /api/users/2': () => json({ id: 2, name: 'Davi', about: null }),
+      'GET /api/users/me': () => json({ id: 2, name: 'Davi', about: null }),
       'GET /api/profiles': () => json([]),
     })
     // sem sessão, /perfis leva à entrada, que guarda de onde a pessoa veio
@@ -64,7 +64,7 @@ describe('LoginPage', () => {
   })
 
   it('quem já está logado é levado para Hoje', async () => {
-    stubApi({ 'GET /api/users/2': () => json({ id: 2, name: 'Davi', about: null }) })
+    stubApi({ 'GET /api/users/me': () => json({ id: 2, name: 'Davi', about: null }) })
     renderApp('/entrar')
     expect(
       await screen.findByRole('heading', {
