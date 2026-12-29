@@ -88,6 +88,13 @@ export const REQUIREMENT_KINDS = {
 } as const
 export type RequirementKind = keyof typeof REQUIREMENT_KINDS
 
+/** Ordem das vagas de um perfil. */
+export const JOB_SORTS = {
+  SCORE: 'Melhor encaixe',
+  NEWEST: 'Mais recentes',
+} as const
+export type JobSort = keyof typeof JOB_SORTS
+
 /** Filtros do perfil que a vaga não informa (vêm em `unknownFields` da busca). */
 export const PROFILE_FIELDS: Record<string, string> = {
   level: 'nível',

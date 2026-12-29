@@ -1,13 +1,15 @@
 import { IconAdjustments, IconBriefcase, IconSearch } from '@tabler/icons-react'
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { applicationsKey, listApplications, type Application } from '../api/applications'
 import {
   APPLICATION_STATUSES,
+  JOB_SORTS,
   LEVELS,
   WORK_MODES,
   options,
+  type JobSort,
   type Level,
   type WorkMode,
 } from '../api/catalog'
@@ -38,8 +40,10 @@ import styles from './JobsPage.module.css'
 
 const ALL = 'todas'
 const PAGE_SIZE = 30
+/** Valor de `ordem` na URL para as mais recentes; sem ele, vale o melhor encaixe. */
+const NEWEST = 'recentes'
 
-/** Vagas: a lista de um perfil (ordenada pelo encaixe) ou todas, com o detalhe ao lado. */
+/** Vagas: a lista de um perfil (pelo encaixe ou pela data) ou todas, com o detalhe ao lado. */
 export function JobsPage() {
   const user = useCurrentUser()
   const [params, setParams] = useSearchParams()
@@ -54,6 +58,17 @@ export function JobsPage() {
   const jobParam = Number(params.get('vaga'))
   const selectedJob = Number.isInteger(jobParam) && jobParam > 0 ? jobParam : null
 
+  const sort: JobSort = params.get('ordem') === NEWEST ? 'NEWEST' : 'SCORE'
+
+  const changeSort = (next: JobSort) => {
+    // Sem a vaga aberta: o detalhe passa a ser o da primeira da nova ordem.
+    const query = new URLSearchParams(params)
+    query.delete('vaga')
+    if (next === 'NEWEST') query.set('ordem', NEWEST)
+    else query.delete('ordem')
+    setParams(query, { replace: true })
+  }
+
   const selectJob = (id: number) => {
     const next = new URLSearchParams(params)
     next.set('vaga', String(id))
@@ -67,7 +82,11 @@ export function JobsPage() {
           <h1 className={page.title}>Vagas</h1>
           <p className={page.lead}>
             {profile
-              ? 'As vagas que passam nos filtros do perfil, da que mais combina para a que menos.'
+              ? `As vagas que passam nos filtros do perfil, ${
+                  sort === 'NEWEST'
+                    ? 'das mais novas para as mais antigas.'
+                    : 'da que mais combina para a que menos.'
+                }`
               : 'Todas as vagas guardadas, das mais novas para as mais antigas.'}
           </p>
         </div>
@@ -85,7 +104,7 @@ export function JobsPage() {
             {list.map((item) => (
               <Link
                 key={item.id}
-                to={`?perfil=${item.id}`}
+                to={`?perfil=${item.id}${sort === 'NEWEST' ? `&ordem=${NEWEST}` : ''}`}
                 className={styles.tab}
                 aria-current={profile?.id === item.id ? 'page' : undefined}
               >
@@ -112,6 +131,8 @@ export function JobsPage() {
             <ProfileJobs
               key={profile.id}
               profile={profile}
+              sort={sort}
+              onSortChange={changeSort}
               selectedJob={selectedJob}
               onSelect={selectJob}
             />
@@ -139,15 +160,24 @@ function useApplicationsByJob(): Map<number, Application> {
   return new Map((applications.data ?? []).map((application) => [application.jobId, application]))
 }
 
-function ProfileJobs({ profile, selectedJob, onSelect }: ListProps & { profile: Profile }) {
+interface ProfileJobsProps extends ListProps {
+  profile: Profile
+  sort: JobSort
+  onSortChange: (sort: JobSort) => void
+}
+
+function ProfileJobs({ profile, sort, onSortChange, selectedJob, onSelect }: ProfileJobsProps) {
   const user = useCurrentUser()
   const technologies = useQuery({
     queryKey: profileTechnologiesKey(profile.id),
     queryFn: ({ signal }) => getProfileTechnologies(profile.id, signal),
   })
   const matches = useInfiniteQuery({
-    queryKey: matchesKey(profile.id),
-    queryFn: ({ pageParam, signal }) => searchProfileJobs(profile.id, pageParam, PAGE_SIZE, signal),
+    queryKey: matchesKey(profile.id, sort),
+    queryFn: ({ pageParam, signal }) =>
+      searchProfileJobs(profile.id, sort, pageParam, PAGE_SIZE, signal),
+    // Ao trocar a ordem, a lista anterior fica na tela até a nova chegar.
+    placeholderData: keepPreviousData,
     initialPageParam: 0,
     getNextPageParam: (last) => (last.page + 1 < last.totalPages ? last.page + 1 : undefined),
   })
@@ -184,6 +214,16 @@ function ProfileJobs({ profile, selectedJob, onSelect }: ListProps & { profile: 
   return (
     <Workspace
       count={total}
+      filters={
+        <div className={styles.filters}>
+          <SelectField
+            label="Ordem"
+            value={sort}
+            options={options(JOB_SORTS)}
+            onChange={(value) => value && onSortChange(value)}
+          />
+        </div>
+      }
       detail={
         current !== null && (
           <JobDetail

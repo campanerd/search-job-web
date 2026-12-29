@@ -70,7 +70,7 @@ export function TodayPage() {
     queries: list.map((profile) => ({
       queryKey: ['matches', profile.id, 'today'],
       queryFn: ({ signal }: { signal: AbortSignal }) =>
-        searchProfileJobs(profile.id, 0, PER_PROFILE, signal),
+        searchProfileJobs(profile.id, 'SCORE', 0, PER_PROFILE, signal),
     })),
   })
   const technologies = useQueries({
