@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Application } from '../api/applications'
@@ -62,6 +62,75 @@ describe('Vagas', () => {
       'href',
       'https://exemplo.test/candidatura',
     )
+  })
+
+  it('ordena pelas mais recentes, guarda na URL e recomeça da primeira página', async () => {
+    const third = job(3, { title: 'Dev Go' })
+    const byPage = (items: ReturnType<typeof match>[], index: number) => ({
+      ...page(items),
+      page: index,
+      totalItems: 3,
+      totalPages: 2,
+    })
+    const fetchMock = stubApi({
+      ...baseRoutes(),
+      'GET /api/jobs/3': () => json(detail(third)),
+      'GET /api/jobs/3/analysis': () => json({ detail: 'ainda não' }, 404),
+      'GET /api/users/me/jobs/3/answers': () => json([]),
+      'GET /api/profiles/10/jobs': (_, url) => {
+        const newest = url.searchParams.get('sort') === 'NEWEST'
+        const [one, two, last] = newest ? [third, second, first] : [first, second, third]
+        return json(
+          url.searchParams.get('page') === '0'
+            ? byPage([match(one, 4), match(two, 4)], 0)
+            : byPage([match(last, 4)], 1),
+        )
+      },
+    })
+    const jobCalls = () =>
+      fetchMock.mock.calls
+        .map(([input]) => String(input))
+        .filter((url) => url.startsWith('/api/profiles/10/jobs'))
+    const titles = () =>
+      within(screen.getByRole('region', { name: 'Lista de vagas' }))
+        .getAllByRole('button', { name: /Dev Java|Kotlin|Dev Go/ })
+        .map((row) => /Dev Java|Kotlin|Dev Go/.exec(row.textContent ?? '')?.[0])
+    renderApp('/vagas?perfil=10&vaga=2')
+
+    const order = await screen.findByLabelText('Ordem')
+    expect(order).toHaveValue('SCORE')
+    await userEvent.click(screen.getByRole('button', { name: 'Carregar mais vagas' }))
+    await waitFor(() => expect(titles()).toEqual(['Dev Java', 'Kotlin', 'Dev Go']))
+
+    await userEvent.selectOptions(order, 'Mais recentes')
+    await waitFor(() => expect(titles()).toEqual(['Dev Go', 'Kotlin']))
+    expect(await screen.findByRole('article', { name: 'Dev Go' })).toBeInTheDocument()
+    expect(screen.getByText(/das mais novas para as mais antigas/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: backendProfile.name })).toHaveAttribute(
+      'href',
+      '/vagas?perfil=10&ordem=recentes',
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Carregar mais vagas' }))
+    await waitFor(() => expect(titles()).toEqual(['Dev Go', 'Kotlin', 'Dev Java']))
+    // Abrir uma vaga não perde a ordem.
+    await userEvent.click(screen.getByRole('button', { name: /Kotlin/ }))
+    expect(screen.getByLabelText('Ordem')).toHaveValue('NEWEST')
+    expect(jobCalls()).toEqual([
+      '/api/profiles/10/jobs?sort=SCORE&page=0&size=30',
+      '/api/profiles/10/jobs?sort=SCORE&page=1&size=30',
+      '/api/profiles/10/jobs?sort=NEWEST&page=0&size=30',
+      '/api/profiles/10/jobs?sort=NEWEST&page=1&size=30',
+    ])
+  })
+
+  it('abre já nas mais recentes quando a URL pede', async () => {
+    const fetchMock = stubApi(baseRoutes())
+    renderApp('/vagas?perfil=10&ordem=recentes')
+    expect(await screen.findByLabelText('Ordem')).toHaveValue('NEWEST')
+    expect(
+      fetchMock.mock.calls.some(([input]) => String(input).includes('/jobs?sort=NEWEST&page=0')),
+    ).toBe(true)
   })
 
   it('troca o detalhe ao escolher outra vaga e avisa o que a vaga não informa', async () => {
@@ -180,6 +249,7 @@ describe('Vagas', () => {
     })
     renderApp('/vagas?perfil=todas')
     expect(await screen.findByText('2 vagas')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Ordem')).not.toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Título'), 'kotlin')
     expect(await screen.findByText('1 vaga')).toBeInTheDocument()
     const lastCall = fetchMock.mock.calls
