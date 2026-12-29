@@ -65,7 +65,7 @@ src/
 ├── api/        chamadas ao back-end e a sessão de login
 ├── layout/     moldura do app: menu e painel
 ├── lib/        formatação de datas, valores e textos
-├── pages/      as telas: Hoje, Vagas, Candidaturas, Perfis, Eu, Entrar e Criar conta
+├── pages/      as telas: Hoje, Vagas, Candidaturas, Perfis, Eu, Usuários (ADMIN), Entrar e Criar conta
 ├── state/      quem está logado
 ├── sync/       o botão e o acompanhamento da busca de vagas
 ├── ui/         componentes de base (botão, campos, etiquetas, nota)

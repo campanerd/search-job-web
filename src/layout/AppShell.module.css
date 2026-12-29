@@ -208,6 +208,11 @@
     gap: var(--space-3);
   }
 
+  /* O menu do ADMIN tem um item a mais: sem o espaço entre eles, ainda cabe na tela. */
+  .navList:has(> :nth-child(6)) {
+    gap: 0;
+  }
+
   .tooltip {
     display: none;
   }
