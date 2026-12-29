@@ -149,6 +149,29 @@ describe('Vagas', () => {
     )
   })
 
+  it('mostra a busca de vagas para DEV, no topo e no estado vazio', async () => {
+    stubApi({ ...baseRoutes(), 'GET /api/profiles/10/jobs': () => json(page([])) })
+    renderApp('/vagas')
+    expect(await screen.findByText(/Busque vagas novas nas fontes ligadas/)).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Buscar vagas novas' })).toHaveLength(2)
+  })
+
+  it('USER não vê a busca de vagas nem texto que mande usá-la', async () => {
+    stubApi({
+      ...baseRoutes(),
+      'GET /api/users/me': () => json({ ...davi, role: 'USER' }),
+      'GET /api/profiles/10/jobs': () => json(page([])),
+      'GET /api/jobs': () => json(page([])),
+    })
+    renderApp('/vagas')
+    expect(await screen.findByText(/^Afrouxe um filtro/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Buscar/ })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('link', { name: 'Todas as vagas' }))
+    expect(await screen.findByText(/Volte mais tarde/)).toBeInTheDocument()
+    expect(screen.queryByText(/Buscar vagas novas/)).not.toBeInTheDocument()
+  })
+
   it('em "Todas as vagas" filtra pelo título', async () => {
     const fetchMock = stubApi({
       ...baseRoutes(),
