@@ -10,7 +10,7 @@ const signOut = vi.fn<() => Promise<void>>(async () => {})
 const userValue: UserContextValue = {
   state: {
     status: 'ready',
-    user: { id: 2, name: 'Davi', about: null, createdAt: '', updatedAt: '' },
+    user: { id: 2, name: 'Davi', about: null, role: 'USER', createdAt: '', updatedAt: '' },
   },
   selectUser: () => {},
   signIn: async () => {},

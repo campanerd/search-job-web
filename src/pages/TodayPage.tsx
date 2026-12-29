@@ -24,6 +24,7 @@ import {
   type ProfileJobMatch,
 } from '../api/profiles'
 import { listSyncRuns, syncRunsKey } from '../api/sync'
+import { canSync } from '../api/users'
 import { firstName, formatDateTime, formatDay, formatPlace, isRecent } from '../lib/format'
 import { useCurrentUser } from '../state/userContext'
 import { SyncButton } from '../sync/SyncButton'
@@ -170,7 +171,11 @@ export function TodayPage() {
               to="/vagas"
               icon={<IconBriefcase size={20} />}
               title="Veja as vagas"
-              text="Busque vagas novas e salve as que interessam."
+              text={
+                canSync(user)
+                  ? 'Busque vagas novas e salve as que interessam.'
+                  : 'Abra as que combinam com você e salve as que interessam.'
+              }
             />
           </ol>
         </section>
@@ -192,7 +197,10 @@ export function TodayPage() {
           {matchesError && <ErrorBox error={matchesError} />}
           {list.length > 0 && !matchesLoading && picks.length === 0 && !matchesError && (
             <p className={styles.muted}>
-              Nenhuma vaga combina com os seus perfis ainda. Busque vagas novas aqui ao lado.
+              Nenhuma vaga combina com os seus perfis ainda.{' '}
+              {canSync(user)
+                ? 'Busque vagas novas aqui ao lado.'
+                : 'Volte mais tarde ou afrouxe um filtro do perfil.'}
             </p>
           )}
           {list.length === 0 && profiles.isSuccess && (
