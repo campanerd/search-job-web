@@ -35,11 +35,12 @@ export function MePage() {
         </div>
       </header>
 
-      <div className={styles.columns}>
-        <AboutForm key={user.id} />
+      {/* Trocou a pessoa: os dois formulários recomeçam com os dados dela. */}
+      <div key={user.id} className={styles.columns}>
+        <AboutForm />
         {skills.isPending && <SkeletonList rows={4} label="Carregando habilidades" />}
         {skills.isError && <ErrorBox error={skills.error} onRetry={() => skills.refetch()} />}
-        {skills.isSuccess && <SkillsForm key={user.id} initial={skills.data} />}
+        {skills.isSuccess && <SkillsForm initial={skills.data} />}
       </div>
     </div>
   )
