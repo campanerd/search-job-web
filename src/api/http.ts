@@ -73,7 +73,9 @@ async function readServerMessage(response: Response): Promise<string | null> {
 
 async function attempt(method: string, path: string, options: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = {}
-  if (options.body !== undefined) {
+  // FormData (envio de arquivo) vai como está: o navegador escreve o Content-Type.
+  const isForm = options.body instanceof FormData
+  if (options.body !== undefined && !isForm) {
     headers['Content-Type'] = 'application/json'
   }
   const token = PUBLIC_PATHS.has(path) ? null : getAccessToken()
@@ -85,7 +87,7 @@ async function attempt(method: string, path: string, options: RequestOptions): P
       method,
       signal: options.signal,
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: isForm ? (options.body as FormData) : JSON.stringify(options.body),
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
