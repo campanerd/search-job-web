@@ -37,6 +37,10 @@
   opacity: 0.6;
 }
 
+.control[type='file'] {
+  padding-block: var(--space-2);
+}
+
 .select {
   cursor: pointer;
 }
