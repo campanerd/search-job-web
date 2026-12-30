@@ -20,6 +20,9 @@ const user: User = {
 const userValue: Omit<UserContextValue, 'state'> = {
   selectUser: () => {},
   signIn: async () => {},
+  signInWithGoogle: async () => {},
+  notice: null,
+  dismissNotice: () => {},
   signOut,
 }
 
