@@ -110,6 +110,30 @@ describe('Hoje', () => {
     expect(screen.getByText('Desligadas no back: Meu Padrinho, freehire.')).toBeInTheDocument()
   })
 
+  it.each<[string, object, boolean]>([
+    ['ADMIN', { ...davi, role: 'ADMIN' }, true],
+    ['USER', { ...davi, role: 'USER' }, false],
+    ['resposta sem papel', { ...davi, role: undefined }, false],
+  ])('%s: mostra a busca de vagas? (terceiro valor)', async (_, user, visible) => {
+    stubApi({
+      'GET /api/users/me': () => json(user),
+      'GET /api/profiles': () => json([backendProfile]),
+      'GET /api/profiles/10/technologies': () => json([]),
+      'GET /api/profiles/10/jobs': () => json(page([])),
+      'GET /api/users/me/applications': () => json([]),
+      'GET /api/users/me/skills': () => json([]),
+      'GET /api/sync/runs': () => json(page([])),
+    })
+    renderApp('/')
+    expect(await screen.findByText(/Nenhuma vaga combina/)).toHaveTextContent(
+      visible ? 'Busque vagas novas aqui ao lado.' : 'Volte mais tarde ou afrouxe um filtro',
+    )
+    expect(screen.queryAllByRole('button', { name: 'Buscar agora' })).toHaveLength(visible ? 1 : 0)
+    expect(screen.queryAllByText(/Busque vagas/)).toHaveLength(visible ? 2 : 0)
+    // O andamento das buscas continua visível para todos.
+    expect(await screen.findByText('Nenhuma busca feita ainda.')).toBeInTheDocument()
+  })
+
   it('explica quando não dá para buscar (409)', async () => {
     stubApi({
       'GET /api/users/me': () => json(davi),

@@ -1,14 +1,16 @@
 import { QueryClient } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { BrowserRouter, MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import { AppProviders, AppRoutes } from '../App'
 import type { User } from '../api/users'
 
+/** DEV, para as telas mostrarem também a busca de vagas. */
 export const davi: User = {
   id: 2,
   name: 'Davi',
   about: null,
+  role: 'DEV',
   createdAt: '2026-12-01T10:00:00',
   updatedAt: '2026-12-01T10:00:00',
 }
@@ -61,16 +63,25 @@ export const page = <T,>(items: T[]) => ({
   totalPages: items.length === 0 ? 0 : 1,
 })
 
-/** O app inteiro numa URL, com o Davi já logado (ver `loggedInRoutes`). */
-export function renderApp(path: string) {
+/**
+ * O app inteiro numa URL, com o Davi já logado (ver `loggedInRoutes`). Com `null`, usa a barra de
+ * endereço do navegador, para os testes que olham o que fica nela.
+ */
+export function renderApp(path: string | null) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
   return render(
     <AppProviders client={client}>
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-      </MemoryRouter>
+      {path === null ? (
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      ) : (
+        <MemoryRouter initialEntries={[path]}>
+          <AppRoutes />
+        </MemoryRouter>
+      )}
     </AppProviders>,
   )
 }

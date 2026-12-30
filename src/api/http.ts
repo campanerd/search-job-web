@@ -5,8 +5,20 @@ import { getAccessToken, notifySessionLost, refreshAccessToken } from './session
 
 const API_PREFIX = '/api'
 
-/** Rotas de entrada e saída: um 401 aqui é a resposta, não uma sessão vencida a renovar. */
-const NO_RENEWAL = new Set(['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'])
+/**
+ * Rotas que não precisam de login: vão sem o token (um token vencido faria o back recusar a
+ * chamada) e um 401 aqui é a resposta, não uma sessão vencida a renovar.
+ */
+const PUBLIC_PATHS = new Set([
+  '/auth/options',
+  '/auth/login',
+  '/auth/google',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/logout',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+])
 
 type QueryValue = string | number | boolean | null | undefined
 
@@ -61,10 +73,12 @@ async function readServerMessage(response: Response): Promise<string | null> {
 
 async function attempt(method: string, path: string, options: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = {}
-  if (options.body !== undefined) {
+  // FormData (envio de arquivo) vai como está: o navegador escreve o Content-Type.
+  const isForm = options.body instanceof FormData
+  if (options.body !== undefined && !isForm) {
     headers['Content-Type'] = 'application/json'
   }
-  const token = getAccessToken()
+  const token = PUBLIC_PATHS.has(path) ? null : getAccessToken()
   if (token) {
     headers.Authorization = `Bearer ${token}`
   }
@@ -73,7 +87,7 @@ async function attempt(method: string, path: string, options: RequestOptions): P
       method,
       signal: options.signal,
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: isForm ? (options.body as FormData) : JSON.stringify(options.body),
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
@@ -86,7 +100,7 @@ async function attempt(method: string, path: string, options: RequestOptions): P
 async function execute(method: string, path: string, options: RequestOptions): Promise<Response> {
   let response = await attempt(method, path, options)
   // Token de acesso vencido: renova uma vez e repete. Se a renovação for recusada, a sessão acabou.
-  if (response.status === 401 && !NO_RENEWAL.has(path)) {
+  if (response.status === 401 && !PUBLIC_PATHS.has(path)) {
     if (await refreshAccessToken()) {
       response = await attempt(method, path, options)
     } else {

@@ -59,6 +59,14 @@
   color: var(--color-missing-text);
 }
 
+.formNotice {
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-have-bg);
+  color: var(--color-have-text);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

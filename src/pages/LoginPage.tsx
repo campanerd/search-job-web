@@ -1,17 +1,21 @@
 import { IconLogin2 } from '@tabler/icons-react'
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useUserContext } from '../state/userContext'
 import { Button } from '../ui/Button'
 import { TextField } from '../ui/Field'
 import styles from './AuthLayout.module.css'
 import { AuthLayout } from './AuthLayout'
-import { describeAuthError, useReturnPath } from './authHelpers'
+import { GoogleSignIn } from './GoogleSignIn'
+import { describeAuthError, useAuthOptions, useReturnPath } from './authHelpers'
 
 /** Entrada do app: e-mail e senha. */
 export function LoginPage() {
   const { state, signIn } = useUserContext()
   const returnPath = useReturnPath()
+  const { passwordReset } = useAuthOptions()
+  // Aviso de quem acabou de trocar a senha.
+  const notice = (useLocation().state as { notice?: string } | null)?.notice
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [validation, setValidation] = useState<{ email?: string; password?: string }>({})
@@ -58,6 +62,7 @@ export function LoginPage() {
       }
     >
       <form className={styles.form} onSubmit={submit} noValidate>
+        {notice && !failure && <output className={styles.formNotice}>{notice}</output>}
         {failure && (
           <p className={styles.formError} role="alert">
             {failure}
@@ -86,8 +91,10 @@ export function LoginPage() {
           <Button type="submit" variant="primary" loading={pending} icon={<IconLogin2 size={18} />}>
             Entrar
           </Button>
+          {passwordReset && <Link to="/esqueci-senha">Esqueci minha senha</Link>}
         </div>
       </form>
+      <GoogleSignIn onFailure={setFailure} />
     </AuthLayout>
   )
 }

@@ -1,4 +1,10 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type Ref,
+  type TextareaHTMLAttributes,
+} from 'react'
 import styles from './Field.module.css'
 
 interface FieldShellProps {
@@ -34,6 +40,7 @@ function FieldShell({ id, label, hint, error, className, children }: FieldShellP
 }
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
+  ref?: Ref<HTMLInputElement>
   label: string
   hint?: ReactNode
   error?: string | null
