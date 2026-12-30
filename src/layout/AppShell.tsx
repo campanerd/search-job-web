@@ -4,6 +4,7 @@ import {
   IconLayoutKanban,
   IconSun,
   IconUser,
+  IconUsers,
 } from '@tabler/icons-react'
 import type { CSSProperties } from 'react'
 import { NavLink, Outlet } from 'react-router'
@@ -60,6 +61,15 @@ const NAV_ITEMS: NavItem[] = [
   },
 ]
 
+/** Só no menu de quem é ADMIN. */
+const ADMIN_ITEM: NavItem = {
+  to: '/usuarios',
+  label: 'Usuários',
+  icon: IconUsers,
+  accent: 'var(--sand-100)',
+  onAccent: 'var(--sand-800)',
+}
+
 /**
  * Moldura de todas as telas: fundo cobalto com padrão de azulejo, menu só com ícones
  * (o nome aparece ao passar o mouse ou focar) e o painel creme com o conteúdo.
@@ -68,6 +78,7 @@ const NAV_ITEMS: NavItem[] = [
 export function AppShell() {
   const user = useCurrentUser()
   const { signOut } = useUserContext()
+  const items = user.role === 'ADMIN' ? [...NAV_ITEMS, ADMIN_ITEM] : NAV_ITEMS
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#conteudo">
@@ -78,7 +89,7 @@ export function AppShell() {
           <Logo size={34} />
         </NavLink>
         <ul className={styles.navList}>
-          {NAV_ITEMS.map(({ to, label, icon: Icon, accent, onAccent }) => (
+          {items.map(({ to, label, icon: Icon, accent, onAccent }) => (
             <li key={to}>
               <NavLink
                 to={to}

@@ -1,5 +1,13 @@
 // Listas fechadas do back (enums) e o texto em português que o usuário vê para cada valor.
 
+import type { Role } from './users'
+
+export const ROLES: Record<Role, string> = {
+  USER: 'Usuário',
+  DEV: 'Dev',
+  ADMIN: 'Admin',
+}
+
 export const LEVELS = {
   INTERN: 'Estágio',
   JUNIOR: 'Júnior',
