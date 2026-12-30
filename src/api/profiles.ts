@@ -5,6 +5,7 @@ import {
   WORK_MODES,
   type Area,
   type ContractType,
+  type JobSort,
   type Level,
   type Requirement,
   type WorkMode,
@@ -76,7 +77,8 @@ export interface ProfileSuggestion {
 export const profilesKey = (userId: number) => ['profiles', userId] as const
 export const profileTechnologiesKey = (profileId: number) =>
   ['profile-technologies', profileId] as const
-export const matchesKey = (profileId: number) => ['matches', profileId] as const
+export const matchesKey = (profileId: number, sort: JobSort) =>
+  ['matches', profileId, sort] as const
 
 export const listProfiles = (signal?: AbortSignal) =>
   request<Profile[]>('GET', '/profiles', { signal })
@@ -97,12 +99,13 @@ export const replaceProfileTechnologies = (profileId: number, items: ProfileTech
 
 export const searchProfileJobs = (
   profileId: number,
+  sort: JobSort,
   page: number,
   size: number,
   signal?: AbortSignal,
 ) =>
   request<Page<ProfileJobMatch>>('GET', `/profiles/${profileId}/jobs`, {
-    query: { page, size },
+    query: { sort, page, size },
     signal,
   })
 
