@@ -69,7 +69,8 @@ export function ResumeImport({
       </h2>
       <p className={styles.blockLead}>
         Opcional. O texto do currículo é lido por uma IA, que é um serviço externo. Antes do envio,
-        o rumo tira os seus contatos (e-mail, telefone, links). O arquivo não é guardado.
+        o rumo tira os seus contatos (e-mail, telefone, links), mas o seu nome e endereço podem ir
+        junto se estiverem no texto. O arquivo não é guardado.
       </p>
       <TextField
         ref={fileRef}
