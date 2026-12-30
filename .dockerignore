@@ -1,0 +1,10 @@
+# Só o que o Dockerfile usa entra na imagem
+*
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!vite.config.ts
+!public
+!src
+!nginx

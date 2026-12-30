@@ -58,6 +58,17 @@ Ao abrir, o app leva você para entrar ou criar uma conta (o login é do back-en
 | `npm run format`       | Formata com o Prettier                   |
 | `npm run format:check` | Só confere o formato (o CI usa este)     |
 
+## Hospedar
+
+O `Dockerfile` gera o site e o serve com o nginx na porta 8080, repassando `/api` para o back em `BACKEND_URL`. O passo a passo
+com tudo junto (banco, back, front e HTTPS) está no
+[guia do back-end](https://github.com/campanerd/search-job/blob/main/docs/HOSPEDAGEM.md).
+
+```bash
+docker build -t rumo-web .
+docker run --rm -p 127.0.0.1:8080:8080 -e BACKEND_URL=http://host.docker.internal:8765 rumo-web
+```
+
 ## Estrutura
 
 ```text
