@@ -18,6 +18,7 @@ import {
   options,
   type Requirement,
 } from '../api/catalog'
+import { updateUser } from '../api/me'
 import {
   createProfile,
   deleteProfile,
@@ -31,14 +32,16 @@ import {
   updateProfile,
   type Profile,
   type ProfileInput,
+  type ProfileSuggestion,
   type ProfileTechnologyInput,
 } from '../api/profiles'
-import { useCurrentUser } from '../state/userContext'
+import { useCurrentUser, useUserContext } from '../state/userContext'
 import { Button } from '../ui/Button'
 import { Chip } from '../ui/Chip'
 import { EmptyState, ErrorBox, SkeletonList } from '../ui/Feedback'
 import { SelectField, TextAreaField, TextField } from '../ui/Field'
 import { TechPicker } from '../ui/TechPicker'
+import { ResumeImport } from './ResumeImport'
 import page from './Page.module.css'
 import styles from './ProfilesPage.module.css'
 
@@ -66,9 +69,9 @@ export function ProfilesPage() {
     setFlash(null)
     setParams({ perfil: String(id) }, { replace: true })
   }
-  const onSaved = (saved: Profile) => {
+  const onSaved = (saved: Profile, notice: string) => {
     setParams({ perfil: String(saved.id) }, { replace: true })
-    setFlash('Perfil salvo.')
+    setFlash(notice)
   }
 
   return (
@@ -174,7 +177,7 @@ function LoadedEditor({
 }: {
   profile: Profile
   notice: string | null
-  onSaved: (profile: Profile) => void
+  onSaved: (profile: Profile, notice: string) => void
   onDeleted: () => void
 }) {
   const technologies = useQuery({
@@ -225,7 +228,7 @@ interface ProfileEditorProps {
   technologies: ProfileTechnologyInput[]
   /** Aviso para mostrar ao abrir (o "salvo" de quando o perfil acabou de ser criado). */
   notice: string | null
-  onSaved: (profile: Profile) => void
+  onSaved: (profile: Profile, notice: string) => void
   onDeleted: () => void
   onCancel?: () => void
 }
@@ -240,6 +243,11 @@ function ProfileEditor({
   onCancel,
 }: ProfileEditorProps) {
   const queryClient = useQueryClient()
+  const user = useCurrentUser()
+  const { selectUser } = useUserContext()
+  /** Resumo que a IA fez do currículo; só vai para o "sobre" se a pessoa marcar. */
+  const [summary, setSummary] = useState<string | null>(null)
+  const [useSummary, setUseSummary] = useState(false)
   const [form, setForm] = useState<FormState>(() => toForm(profile))
   const [technologies, setTechnologies] = useState(initialTechnologies)
   const [errors, setErrors] = useState<{ name?: string; minSalary?: string }>({})
@@ -261,16 +269,25 @@ function ProfileEditor({
           weight: technology.requirement === 'PREFERRED' ? technology.weight : null,
         })),
       )
-      return saved
+      let message = 'Perfil salvo.'
+      if (summary && useSummary) {
+        // O perfil já está salvo: uma falha aqui vira aviso, para ninguém criar o perfil de novo.
+        try {
+          selectUser(await updateUser(user.name, summary))
+        } catch {
+          message = 'Perfil salvo, mas o texto sobre você não. Tente pela tela Eu.'
+        }
+      }
+      return { saved, message }
     },
-    onSuccess: async (saved) => {
+    onSuccess: async ({ saved, message }) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: profilesKey(userId) }),
         queryClient.invalidateQueries({ queryKey: profileTechnologiesKey(saved.id) }),
         queryClient.invalidateQueries({ queryKey: ['matches', saved.id] }),
       ])
-      setNotice('Perfil salvo.')
-      onSaved(saved)
+      setNotice(message)
+      onSaved(saved, message)
     },
   })
 
@@ -282,29 +299,32 @@ function ProfileEditor({
     },
   })
 
+  /** Põe a sugestão da IA no formulário, sem tirar o que já estava nem salvar. */
+  const applySuggestion = (suggestion: ProfileSuggestion) => {
+    setForm((current) => ({
+      ...current,
+      level: suggestion.level ?? current.level,
+      area: suggestion.area ?? current.area,
+      workMode: suggestion.workMode ?? current.workMode,
+      contractType: suggestion.contractType ?? current.contractType,
+    }))
+    setTechnologies((current) => {
+      const taken = new Set(current.map((t) => t.name.toLocaleLowerCase('pt-BR')))
+      const added = suggestion.technologies
+        .filter((t) => !taken.has(t.name.toLocaleLowerCase('pt-BR')))
+        .map((t) => ({
+          name: t.name,
+          requirement: t.requirement,
+          weight: t.requirement === 'PREFERRED' ? DEFAULT_WEIGHT : null,
+        }))
+      return [...current, ...added]
+    })
+    setNotice('A IA preencheu o formulário. Revise e salve para valer.')
+  }
+
   const suggest = useMutation({
     mutationFn: () => suggestProfile(profile?.id ?? 0),
-    onSuccess: (suggestion) => {
-      setForm((current) => ({
-        ...current,
-        level: suggestion.level ?? current.level,
-        area: suggestion.area ?? current.area,
-        workMode: suggestion.workMode ?? current.workMode,
-        contractType: suggestion.contractType ?? current.contractType,
-      }))
-      setTechnologies((current) => {
-        const taken = new Set(current.map((t) => t.name.toLocaleLowerCase('pt-BR')))
-        const added = suggestion.technologies
-          .filter((t) => !taken.has(t.name.toLocaleLowerCase('pt-BR')))
-          .map((t) => ({
-            name: t.name,
-            requirement: t.requirement,
-            weight: t.requirement === 'PREFERRED' ? DEFAULT_WEIGHT : null,
-          }))
-        return [...current, ...added]
-      })
-      setNotice('A IA preencheu o formulário. Revise e salve para valer.')
-    },
+    onSuccess: applySuggestion,
   })
 
   const submit = (event: FormEvent) => {
@@ -344,6 +364,35 @@ function ProfileEditor({
 
   return (
     <form className={styles.editor} onSubmit={submit} noValidate aria-label="Editar perfil">
+      {!profile && (
+        <ResumeImport
+          onSuggestion={(suggestion) => {
+            applySuggestion(suggestion)
+            setSummary(suggestion.summary)
+            setUseSummary(false)
+          }}
+        />
+      )}
+      {summary && (
+        <section className={styles.block} aria-labelledby="resumo">
+          <h2 id="resumo" className={styles.blockTitle}>
+            Resumo do currículo
+          </h2>
+          <p>{summary}</p>
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              checked={useSummary}
+              onChange={(event) => setUseSummary(event.target.checked)}
+            />
+            <span>
+              Usar este resumo no texto “sobre você” ao salvar
+              {user.about ? ' (substitui o texto atual)' : ''}
+            </span>
+          </label>
+        </section>
+      )}
+
       <section className={styles.block}>
         <TextField
           label="Nome do perfil"

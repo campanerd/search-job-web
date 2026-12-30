@@ -7,7 +7,12 @@ export interface UserContextValue {
   state: UserState
   /** Entra com e-mail e senha. Erros sobem como `ApiError` para a tela explicar. */
   signIn: (email: string, password: string) => Promise<void>
+  /** Entra com a credencial que o Google devolveu. */
+  signInWithGoogle: (credential: string) => Promise<void>
   signOut: () => Promise<void>
+  /** Aviso sobre a conta, para mostrar depois de entrar. */
+  notice: string | null
+  dismissNotice: () => void
   /** Troca os dados de quem está logado (por exemplo, depois de editar o nome). */
   selectUser: (user: User) => void
 }

@@ -161,6 +161,24 @@
   animation: enter var(--dur-slow) var(--ease-out) both;
 }
 
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+}
+
+.notice span {
+  flex: 1;
+  min-width: 12rem;
+}
+
 @keyframes enter {
   from {
     opacity: 0;
@@ -206,6 +224,11 @@
   .navList {
     flex-direction: row;
     gap: var(--space-3);
+  }
+
+  /* O menu do ADMIN tem um item a mais: sem o espaço entre eles, ainda cabe na tela. */
+  .navList:has(> :nth-child(6)) {
+    gap: 0;
   }
 
   .tooltip {

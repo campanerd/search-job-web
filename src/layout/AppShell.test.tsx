@@ -2,24 +2,37 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
+import type { Role, User } from '../api/users'
 import { UserContext, type UserContextValue } from '../state/userContext'
 import { AppShell } from './AppShell'
 
 const signOut = vi.fn<() => Promise<void>>(async () => {})
 
-const userValue: UserContextValue = {
-  state: {
-    status: 'ready',
-    user: { id: 2, name: 'Davi', about: null, createdAt: '', updatedAt: '' },
-  },
+const user: User = {
+  id: 2,
+  name: 'Davi',
+  about: null,
+  role: 'USER',
+  createdAt: '',
+  updatedAt: '',
+}
+
+const userValue: Omit<UserContextValue, 'state'> = {
   selectUser: () => {},
   signIn: async () => {},
+  signInWithGoogle: async () => {},
+  notice: null,
+  dismissNotice: () => {},
   signOut,
 }
 
-function renderShell(path = '/') {
+function renderShell(path = '/', role: Role = 'USER') {
+  const value: UserContextValue = {
+    ...userValue,
+    state: { status: 'ready', user: { ...user, role } },
+  }
   return render(
-    <UserContext.Provider value={userValue}>
+    <UserContext.Provider value={value}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route element={<AppShell />}>
@@ -40,6 +53,15 @@ describe('AppShell', () => {
     for (const name of ['Hoje', 'Vagas', 'Candidaturas', 'Perfis', 'Eu']) {
       expect(nav).toContainElement(screen.getByRole('link', { name }))
     }
+  })
+
+  it.each<[Role, number]>([
+    ['USER', 0],
+    ['DEV', 0],
+    ['ADMIN', 1],
+  ])('%s: o item Usuários aparece %i vez(es) no menu', (role, count) => {
+    renderShell('/', role)
+    expect(screen.queryAllByRole('link', { name: 'Usuários' })).toHaveLength(count)
   })
 
   it('marca só a área aberta como atual', () => {
@@ -66,9 +88,9 @@ describe('AppShell', () => {
 
   it('mostra quem está logado e sai ao clicar no avatar', async () => {
     renderShell()
-    const user = screen.getByRole('button', { name: 'Davi: sair' })
-    expect(user).toHaveTextContent('D')
-    await userEvent.click(user)
+    const avatar = screen.getByRole('button', { name: 'Davi: sair' })
+    expect(avatar).toHaveTextContent('D')
+    await userEvent.click(avatar)
     expect(signOut).toHaveBeenCalledOnce()
   })
 })

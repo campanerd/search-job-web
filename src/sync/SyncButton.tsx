@@ -1,6 +1,8 @@
 import { IconRefresh } from '@tabler/icons-react'
 import { SOURCES } from '../api/catalog'
 import { describeError } from '../api/http'
+import { canSync } from '../api/users'
+import { useCurrentUser } from '../state/userContext'
 import { Button } from '../ui/Button'
 import styles from './SyncButton.module.css'
 import { useSync } from './useSync'
@@ -14,12 +16,15 @@ export interface SyncButtonProps {
   label?: string
 }
 
-/** "Buscar vagas novas" com o andamento e o resultado logo ao lado. */
+/** "Buscar vagas novas" com o andamento e o resultado logo ao lado. Para USER, não aparece. */
 export function SyncButton({ profileIds, label = 'Buscar vagas novas' }: SyncButtonProps) {
+  const user = useCurrentUser()
   const sync = useSync()
   const failed = sync.runs.filter((run) => run.status === 'FAILED')
   const newCount = sync.runs.reduce((sum, run) => sum + run.newCount, 0)
   const updatedCount = sync.runs.reduce((sum, run) => sum + run.updatedCount, 0)
+
+  if (!canSync(user)) return null
 
   return (
     <div className={styles.wrapper}>

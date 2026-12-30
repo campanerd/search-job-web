@@ -4,16 +4,19 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { ApiError } from './api/http'
 import { AppShell } from './layout/AppShell'
 import { ApplicationsPage } from './pages/ApplicationsPage'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { JobsPage } from './pages/JobsPage'
 import { MePage } from './pages/MePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfilesPage } from './pages/ProfilesPage'
 import { ShowcasePage } from './pages/ShowcasePage'
 import { TodayPage } from './pages/TodayPage'
+import { UsersPage } from './pages/UsersPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { AuthProvider } from './state/AuthProvider'
-import { useUserContext } from './state/userContext'
+import { useCurrentUser, useUserContext } from './state/userContext'
 
 /** Telas que precisam de alguém logado; sem ninguém, vai para a entrada e volta depois. */
 function RequireUser() {
@@ -28,12 +31,19 @@ function RequireUser() {
   return <Outlet />
 }
 
+/** Telas do ADMIN; para os outros, é como se não existissem (quem barra de verdade é o back). */
+function RequireAdmin() {
+  return useCurrentUser().role === 'ADMIN' ? <Outlet /> : <NotFoundPage />
+}
+
 /** Rotas do app (as URLs ficam em português, como o resto do que o usuário vê). */
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="entrar" element={<LoginPage />} />
       <Route path="cadastro" element={<RegisterPage />} />
+      <Route path="esqueci-senha" element={<ForgotPasswordPage />} />
+      <Route path="nova-senha" element={<ResetPasswordPage />} />
       <Route element={<RequireUser />}>
         <Route element={<AppShell />}>
           <Route index element={<TodayPage />} />
@@ -42,6 +52,9 @@ export function AppRoutes() {
           <Route path="perfis" element={<ProfilesPage />} />
           <Route path="eu" element={<MePage />} />
           <Route path="vitrine" element={<ShowcasePage />} />
+          <Route element={<RequireAdmin />}>
+            <Route path="usuarios" element={<UsersPage />} />
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

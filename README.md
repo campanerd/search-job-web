@@ -58,6 +58,17 @@ Ao abrir, o app leva você para entrar ou criar uma conta (o login é do back-en
 | `npm run format`       | Formata com o Prettier                   |
 | `npm run format:check` | Só confere o formato (o CI usa este)     |
 
+## Hospedar
+
+O `Dockerfile` gera o site e o serve com o nginx na porta 8080, repassando `/api` para o back em `BACKEND_URL`. O passo a passo
+com tudo junto (banco, back, front e HTTPS) está no
+[guia do back-end](https://github.com/campanerd/search-job/blob/main/docs/HOSPEDAGEM.md).
+
+```bash
+docker build -t rumo-web .
+docker run --rm -p 127.0.0.1:8080:8080 -e BACKEND_URL=http://host.docker.internal:8765 rumo-web
+```
+
 ## Estrutura
 
 ```text
@@ -65,7 +76,7 @@ src/
 ├── api/        chamadas ao back-end e a sessão de login
 ├── layout/     moldura do app: menu e painel
 ├── lib/        formatação de datas, valores e textos
-├── pages/      as telas: Hoje, Vagas, Candidaturas, Perfis, Eu, Entrar e Criar conta
+├── pages/      as telas: Hoje, Vagas, Candidaturas, Perfis, Eu, Usuários (ADMIN), Entrar, Criar conta e a troca de senha
 ├── state/      quem está logado
 ├── sync/       o botão e o acompanhamento da busca de vagas
 ├── ui/         componentes de base (botão, campos, etiquetas, nota)

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bodiesOf, davi, json, renderApp, stubApi } from '../test/app'
@@ -28,6 +28,31 @@ describe('Eu', () => {
     expect(bodiesOf(fetchMock, 'PUT', '/api/users/me/skills')).toEqual([
       [{ name: 'Docker', level: 'STUDYING' }],
     ])
+  })
+
+  it('não repete chaves do React na tela', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    stubApi({
+      'GET /api/users/me': () => json(davi),
+      'GET /api/users/me/skills': () =>
+        json([
+          { technologyId: 1, name: 'Java', level: 'BASIC' },
+          { technologyId: 2, name: 'Docker', level: 'STUDYING' },
+        ]),
+      'GET /api/technologies': () =>
+        json([
+          { id: 3, name: 'Spring' },
+          { id: 4, name: 'Spring Boot' },
+        ]),
+    })
+    const { container } = renderApp('/eu')
+    await userEvent.type(await screen.findByLabelText('Acrescentar habilidade'), 'Spring')
+    await waitFor(() => expect(container.querySelectorAll('datalist option')).toHaveLength(2))
+
+    const repeated = consoleError.mock.calls.filter(([message]) =>
+      String(message).includes('children with the same key'),
+    )
+    expect(repeated).toEqual([])
   })
 
   it('não deixa a mesma tecnologia entrar duas vezes', async () => {
