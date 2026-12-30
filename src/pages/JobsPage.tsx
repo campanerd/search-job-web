@@ -23,6 +23,7 @@ import {
   searchProfileJobs,
   type Profile,
 } from '../api/profiles'
+import { canSync } from '../api/users'
 import { formatDay, formatPlace, isRecent } from '../lib/format'
 import { useCurrentUser } from '../state/userContext'
 import { SyncButton } from '../sync/SyncButton'
@@ -139,6 +140,7 @@ function useApplicationsByJob(): Map<number, Application> {
 }
 
 function ProfileJobs({ profile, selectedJob, onSelect }: ListProps & { profile: Profile }) {
+  const user = useCurrentUser()
   const technologies = useQuery({
     queryKey: profileTechnologiesKey(profile.id),
     queryFn: ({ signal }) => getProfileTechnologies(profile.id, signal),
@@ -172,8 +174,8 @@ function ProfileJobs({ profile, selectedJob, onSelect }: ListProps & { profile: 
         }
       >
         <p>
-          Busque vagas novas nas fontes ligadas, ou afrouxe um filtro (uma tecnologia obrigatória, a
-          cidade, o salário).
+          {canSync(user) ? 'Busque vagas novas nas fontes ligadas, ou afrouxe' : 'Afrouxe'} um
+          filtro (uma tecnologia obrigatória, a cidade, o salário).
         </p>
       </EmptyState>
     )
@@ -240,6 +242,7 @@ function useDebounced<T>(value: T, delay: number): T {
 }
 
 function AllJobs({ selectedJob, onSelect }: ListProps) {
+  const user = useCurrentUser()
   const [title, setTitle] = useState('')
   const [level, setLevel] = useState<Level | null>(null)
   const [workMode, setWorkMode] = useState<WorkMode | null>(null)
@@ -298,7 +301,9 @@ function AllJobs({ selectedJob, onSelect }: ListProps) {
               <p>
                 {filter.title || filter.level || filter.workMode
                   ? 'Tente outro título ou tire um filtro.'
-                  : 'O banco ainda não tem vagas. Use “Buscar vagas novas” lá em cima.'}
+                  : canSync(user)
+                    ? 'O banco ainda não tem vagas. Use “Buscar vagas novas” lá em cima.'
+                    : 'Ainda não há vagas guardadas. Volte mais tarde.'}
               </p>
             </EmptyState>
           )}

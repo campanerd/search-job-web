@@ -5,10 +5,12 @@ import { vi } from 'vitest'
 import { AppProviders, AppRoutes } from '../App'
 import type { User } from '../api/users'
 
+/** DEV, para as telas mostrarem também a busca de vagas. */
 export const davi: User = {
   id: 2,
   name: 'Davi',
   about: null,
+  role: 'DEV',
   createdAt: '2026-12-01T10:00:00',
   updatedAt: '2026-12-01T10:00:00',
 }
