@@ -7,10 +7,10 @@ import { Button } from '../ui/Button'
 import { TextField } from '../ui/Field'
 import styles from './AuthLayout.module.css'
 import { AuthLayout } from './AuthLayout'
-import { describeAuthError, useReturnPath } from './authHelpers'
+import { GoogleSignIn } from './GoogleSignIn'
+import { EMAIL_FORMAT, describeAuthError, useReturnPath } from './authHelpers'
 
 const NAME_MAX = 100
-const EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 interface Problems {
   name?: string
@@ -143,6 +143,7 @@ export function RegisterPage() {
           </Button>
         </div>
       </form>
+      <GoogleSignIn onFailure={setFailure} />
     </AuthLayout>
   )
 }

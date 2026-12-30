@@ -10,6 +10,7 @@ import type { CSSProperties } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { userColor, userInitial } from '../api/users'
 import { useCurrentUser, useUserContext } from '../state/userContext'
+import { Button } from '../ui/Button'
 import { Logo } from '../ui/Logo'
 import styles from './AppShell.module.css'
 
@@ -77,7 +78,7 @@ const ADMIN_ITEM: NavItem = {
  */
 export function AppShell() {
   const user = useCurrentUser()
-  const { signOut } = useUserContext()
+  const { signOut, notice, dismissNotice } = useUserContext()
   const items = user.role === 'ADMIN' ? [...NAV_ITEMS, ADMIN_ITEM] : NAV_ITEMS
   return (
     <div className={styles.shell}>
@@ -122,6 +123,14 @@ export function AppShell() {
         </button>
       </nav>
       <main id="conteudo" className={styles.panel} tabIndex={-1}>
+        {notice && (
+          <output className={styles.notice}>
+            <span>{notice}</span>
+            <Button size="sm" onClick={dismissNotice}>
+              Entendi
+            </Button>
+          </output>
+        )}
         <Outlet />
       </main>
     </div>

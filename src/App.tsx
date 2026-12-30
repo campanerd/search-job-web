@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { ApiError } from './api/http'
 import { AppShell } from './layout/AppShell'
 import { ApplicationsPage } from './pages/ApplicationsPage'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { JobsPage } from './pages/JobsPage'
 import { MePage } from './pages/MePage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -13,6 +14,7 @@ import { TodayPage } from './pages/TodayPage'
 import { UsersPage } from './pages/UsersPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { AuthProvider } from './state/AuthProvider'
 import { useCurrentUser, useUserContext } from './state/userContext'
 
@@ -40,6 +42,8 @@ export function AppRoutes() {
     <Routes>
       <Route path="entrar" element={<LoginPage />} />
       <Route path="cadastro" element={<RegisterPage />} />
+      <Route path="esqueci-senha" element={<ForgotPasswordPage />} />
+      <Route path="nova-senha" element={<ResetPasswordPage />} />
       <Route element={<RequireUser />}>
         <Route element={<AppShell />}>
           <Route index element={<TodayPage />} />
